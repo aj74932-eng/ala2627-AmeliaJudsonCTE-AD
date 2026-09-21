@@ -1,93 +1,124 @@
-/* styles.css — the look of your Week 8 project.
-   Last week's CSS is all here: variables, flexbox, a spacing scale, and states. */
-
-/* ── DAY 1 · TODO 5: your colours ─────────────────────────────────────────
-   Change these two to colours YOU picked. Everything on the page uses them. */
 :root {
-  --main: #1d3160;     /* the background of the header and the button */
-  --accent: #f5c842;   /* the colour that pops */
-  --text: #13182a;
-  --paper: #f7f8fb;
-
-  /* the spacing scale: use only these three */
-  --space-s: 8px;
-  --space-m: 16px;
-  --space-l: 32px;
+  --bg: #0f172a;
+  --panel: #111827;
+  --panel-light: #1f2937;
+  --accent: #f59e0b;
+  --accent-soft: #fbbf24;
+  --x: #38bdf8;
+  --o: #f472b6;
+  --text: #e5e7eb;
+  --muted: #a5b4cf;
+  --shadow: rgba(15, 23, 42, 0.35);
 }
 
-/* ── the page ───────────────────────────────────────────────────────────── */
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  line-height: 1.6;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: Arial, Helvetica, sans-serif;
+  background: linear-gradient(135deg, #111827, #0f172a 55%, #1e293b);
   color: var(--text);
-  background: var(--paper);
 }
 
-.top {
-  background: var(--main);
-  color: white;
-  padding: var(--space-l) var(--space-m);
+.game-shell {
+  width: min(90vw, 32rem);
+}
+
+.game-card {
+  background: rgba(17, 24, 39, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 22px;
+  padding: 2rem 1.5rem;
+  box-shadow: 0 18px 45px var(--shadow);
   text-align: center;
 }
 
 .kicker {
   margin: 0;
-  color: var(--accent);
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  color: var(--accent-soft);
   text-transform: uppercase;
-  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
-.top h1 { margin: var(--space-s) 0; font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.1; }
-.tagline { margin: 0; opacity: 0.85; }
-
-/* ── the cards: flexbox from Week 7 ─────────────────────────────────────── */
-.cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-m);
-  padding: var(--space-l) var(--space-m);
-  max-width: 1000px;
-  margin: 0 auto;
+h1 {
+  margin: 0.7rem 0 0.5rem;
+  font-size: clamp(2.1rem, 8vw, 3rem);
 }
 
-.card {
-  flex: 1 1 260px;
-  background: white;
-  border-radius: 14px;
-  padding: var(--space-m);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+.status {
+  margin: 0 0 1.3rem;
+  color: var(--muted);
+  min-height: 1.5em;
+  font-size: 1.05rem;
 }
 
-.card h2 { margin-top: 0; }
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.3rem;
+}
 
-.feature { border-top: 6px solid var(--accent); }
+.cell {
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 16px;
+  background: var(--panel-light);
+  color: var(--text);
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.15);
+}
 
-/* ── the button, with its states ────────────────────────────────────────── */
-#action {
+.cell:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #273449;
+}
+
+.cell:focus-visible {
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 2px;
+}
+
+.cell:disabled {
+  cursor: default;
+}
+
+.cell.x {
+  color: var(--x);
+}
+
+.cell.o {
+  color: var(--o);
+}
+
+.reset {
+  border: none;
+  border-radius: 999px;
+  padding: 0.8rem 1.3rem;
   font: inherit;
   font-weight: 700;
-  color: white;
-  background: var(--main);
-  border: 0;
-  border-radius: 10px;
-  padding: var(--space-s) var(--space-m);
+  color: #0f172a;
+  background: linear-gradient(135deg, var(--accent-soft), var(--accent));
   cursor: pointer;
+  transition: filter 0.15s ease, transform 0.15s ease;
 }
 
-/* DAY 4: give your button a hover state and a focus state here */
-
-#output {
-  font-size: 1.2rem;
-  font-weight: 700;
+.reset:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
 }
 
-.bottom {
-  text-align: center;
-  padding: var(--space-m);
-  opacity: 0.7;
+.reset:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
 }

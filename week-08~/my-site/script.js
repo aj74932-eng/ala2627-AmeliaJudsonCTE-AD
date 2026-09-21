@@ -1,34 +1,84 @@
-// script.js — your Week 8 project. One file, four days.
-// Work on ONE day's section at a time. Save (commit and push) at every save point.
+const cells = document.querySelectorAll(".cell");
+const statusText = document.querySelector("#status");
+const resetButton = document.querySelector("#reset");
 
-// ─────────────── DAY 1 · Say hello ───────────────
-// TODO: make JavaScript print a message in the console.
-//       Your message shows in the Console panel at the bottom of your page.
-//       Remove the two slashes at the start of the next line, then save and reload.
-// console.log("script.js is connected");
+const winningLines = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6]
+];
 
+let board = Array(9).fill("");
+let currentPlayer = "X";
+let isGameOver = false;
 
-// ─────────────── DAY 2 · Wire the click ───────────────
-// TODO 1: find the button by its id. The # means "id".
-const button = document.querySelector("#action");
+function setStatus(message) {
+  statusText.textContent = message;
+}
 
-// TODO 2: find the paragraph JavaScript writes into.
-const output = document.querySelector("#output");
+function checkWinner() {
+  for (const [a, b, c] of winningLines) {
+    if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+      return board[a];
+    }
+  }
 
-// TODO 3: when the button is clicked, change the words on the page.
-button.addEventListener("click", function () {
-  output.textContent = "My favorite hobby is volleyball.";
+  return null;
+}
+
+function handleCellClick(event) {
+  const cell = event.currentTarget;
+  const index = Number(cell.dataset.index);
+
+  if (board[index] || isGameOver) {
+    return;
+  }
+
+  board[index] = currentPlayer;
+  cell.textContent = currentPlayer;
+  cell.classList.add(currentPlayer.toLowerCase());
+  cell.disabled = true;
+
+  const winner = checkWinner();
+
+  if (winner) {
+    isGameOver = true;
+    setStatus(`Player ${winner} wins!`);
+    return;
+  }
+
+  if (board.every((value) => value !== "")) {
+    isGameOver = true;
+    setStatus("It's a draw!");
+    return;
+  }
+
+  currentPlayer = currentPlayer === "X" ? "O" : "X";
+  setStatus(`Player ${currentPlayer}'s turn`);
+}
+
+function resetGame() {
+  board = Array(9).fill("");
+  currentPlayer = "X";
+  isGameOver = false;
+
+  cells.forEach((cell) => {
+    cell.textContent = "";
+    cell.disabled = false;
+    cell.classList.remove("x", "o");
+  });
+
+  setStatus("Player X's turn");
+}
+
+cells.forEach((cell) => {
+  cell.addEventListener("click", handleCellClick);
 });
 
+resetButton.addEventListener("click", resetGame);
 
-// ─────────────── DAY 3 · Make it YOUR thing ───────────────
-// TODO 1: a variable that remembers something between clicks.
-//         Put it HERE, at the top of this section, not inside a function.
-
-// TODO 2: a function that changes the variable and shows the new value on the page.
-
-// TODO 3: make the button run your function (you can replace the Day 2 listener).
-
-
-// ─────────────── DAY 4 · Level up ───────────────
-// ONE upgrade. Retype it and be able to explain every line.
