@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a clear, confident resume with practical prompts and a live preview.">
+  <title>Resume Workshop | Fieldnotes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Fieldnotes resume workshop home">
+      <span class="brand-mark" aria-hidden="true">F.</span>
+      <span>FIELDNOTES <span class="brand-divider">/</span> CAREER TOOLS</span>
+    </a>
+    <div class="topbar-right">
+      <span class="save-status" id="save-status" aria-live="polite"><span class="save-dot"></span> Draft saved</span>
+      <button class="print-button" id="print-resume" type="button"><span aria-hidden="true">↗</span> Print
+        resume</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="editor" aria-labelledby="page-title">
+      <div class="intro-row">
+        <div>
+          <p class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
+          <h1 id="page-title">Make your experience<br><em>easy to see.</em></h1>
+          <p class="intro-copy">A good resume makes it simple to picture you doing the job. Let’s put yours together.
+          </p>
+        </div>
+        <div class="progress-ring" aria-label="Resume completion">
+          <span id="progress-number">0%</span>
+          <small>READY</small>
+        </div>
+      </div>
+
+      <nav class="steps" aria-label="Resume sections">
+        <button class="step active" type="button" data-step="profile" aria-current="step"><span>01</span> About
+          you</button>
+        <button class="step" type="button" data-step="experience"><span>02</span> Experience</button>
+        <button class="step" type="button" data-step="education"><span>03</span> Education</button>
+        <button class="step" type="button" data-step="skills"><span>04</span> Skills</button>
+      </nav>
+
+      <form id="resume-form" autocomplete="on">
+        <section class="form-step active" data-panel="profile" aria-labelledby="profile-heading">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">THE INTRODUCTION</p>
+              <h2 id="profile-heading">Start with the basics</h2>
+            </div>
+            <span class="section-count">01 / 04</span>
+          </div>
+          <div class="field-grid">
+            <label class="field field-wide">Full name <span class="required">Required</span>
+              <input name="name" type="text" placeholder="e.g. Jordan Lee" autocomplete="name">
+            </label>
+            <label class="field">Email address
+              <input name="email" type="email" placeholder="jordan@email.com" autocomplete="email">
+            </label>
+            <label class="field">Phone number
+              <input name="phone" type="tel" placeholder="(555) 123-4567" autocomplete="tel">
+            </label>
+            <label class="field field-wide">City and state
+              <input name="location" type="text" placeholder="Portland, OR" autocomplete="address-level2">
+            </label>
+            <label class="field field-wide">Professional summary <span class="field-hint">2–3 sentences</span>
+              <textarea name="summary" rows="4"
+                placeholder="What are you good at? What kind of opportunity are you looking for? What makes you a dependable teammate?"></textarea>
+              <span class="char-count" data-count="summary">0 / 400</span>
+            </label>
+          </div>
+          <aside class="coach-note">
+            <span class="coach-icon" aria-hidden="true">✳</span>
+            <div><strong>Aim for specific, not fancy.</strong>
+              <p>Try: “Reliable student with hands-on food service experience, a calm approach during busy shifts, and a
+                strong interest in customer service.” No experience yet? Lead with your strengths and the kind of role
+                you want.</p>
+            </div>
+          </aside>
+          <div class="step-actions"><span class="step-tip">You can leave anything blank and come back.</span><button
+              class="next-button" type="button" data-next="experience">Next: experience <span
+                aria-hidden="true">→</span></button></div>
+        </section>
+
+        <section class="form-step" data-panel="experience" aria-labelledby="experience-heading" hidden>
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">PROOF IN ACTION</p>
+              <h2 id="experience-heading">Show what you’ve done</h2>
+            </div>
+            <span class="section-count">02 / 04</span>
+          </div>
+          <p class="section-intro">Jobs count, but so do volunteering, school projects, clubs, family responsibilities,
+            and helping out in your community.</p>
+          <div id="experience-list" class="entry-list"></div>
+          <button class="add-button" type="button" data-add="experience"><span aria-hidden="true">＋</span> Add
+            experience</button>
+          <aside class="coach-note">
+            <span class="coach-icon" aria-hidden="true">✳</span>
+            <div><strong>Make each bullet earn its space.</strong>
+              <p>Start with an action, then say what you did and why it mattered. Instead of “Helped at events,” try
+                “Set up activity stations and welcomed 40+ guests at monthly school events.” Use numbers when you know
+                them; never guess.</p>
+            </div>
+          </aside>
+          <div class="step-actions"><button class="back-button" type="button" data-back="profile">← About
+              you</button><button class="next-button" type="button" data-next="education">Next: education <span
+                aria-hidden="true">→</span></button></div>
+        </section>
+
+        <section class="form-step" data-panel="education" aria-labelledby="education-heading" hidden>
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">WHAT YOU’RE LEARNING</p>
+              <h2 id="education-heading">Add your education</h2>
+            </div>
+            <span class="section-count">03 / 04</span>
+          </div>
+          <p class="section-intro">Include your school, expected graduation date, and any relevant coursework, awards,
+            or activities.</p>
+          <div id="education-list" class="entry-list"></div>
+          <button class="add-button" type="button" data-add="education"><span aria-hidden="true">＋</span> Add
+            education</button>
+          <aside class="coach-note">
+            <span class="coach-icon" aria-hidden="true">✳</span>
+            <div><strong>Keep it easy to scan.</strong>
+              <p>List your most recent school first. If you’re still attending, write “Expected [Month Year]” for your
+                graduation date. You don’t need to include your GPA unless it helps your application.</p>
+            </div>
+          </aside>
+          <div class="step-actions"><button class="back-button" type="button" data-back="experience">←
+              Experience</button><button class="next-button" type="button" data-next="skills">Next: skills <span
+                aria-hidden="true">→</span></button></div>
+        </section>
+
+        <section class="form-step" data-panel="skills" aria-labelledby="skills-heading" hidden>
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">YOUR TOOLKIT</p>
+              <h2 id="skills-heading">Name your strengths</h2>
+            </div>
+            <span class="section-count">04 / 04</span>
+          </div>
+          <p class="section-intro">Choose skills you can back up with a real example. A mix of practical abilities and
+            people skills works well.</p>
+          <label class="field">Skills <span class="field-hint">Separate each skill with a comma</span>
+            <textarea name="skills" rows="4"
+              placeholder="Customer service, Google Docs, teamwork, food safety"></textarea>
+          </label>
+          <div class="suggestions" aria-label="Skill ideas">
+            <span>Ideas to consider</span>
+            <p>Organization · Problem solving · Cash handling · Communication · Scheduling · Microsoft Office · First
+              aid</p>
+          </div>
+          <aside class="coach-note">
+            <span class="coach-icon" aria-hidden="true">✳</span>
+            <div><strong>Honest beats impressive-sounding.</strong>
+              <p>“Teamwork” is strongest when your experience section shows you working with others. Skip skills you’ve
+                only heard of, and tailor this list to the job posting.</p>
+            </div>
+          </aside>
+          <div class="finish-note"><strong>One last check</strong>
+            <p>Read your resume out loud, check spelling, and ask someone you trust to look it over. Then print or save
+              it as a PDF.</p>
+          </div>
+          <div class="step-actions"><button class="back-button" type="button" data-back="education">←
+              Education</button><button class="print-button print-bottom" id="print-resume-bottom" type="button"><span
+                aria-hidden="true">↗</span> Print resume</button></div>
+        </section>
+      </form>
+      <footer class="editor-footer"><span>FIELDNOTES / CAREER TOOLS</span><button type="button" id="clear-draft">Clear
+          this draft</button></footer>
+    </section>
+
+    <aside class="preview-column" aria-label="Live resume preview">
+      <div class="preview-heading">
+        <div>
+          <p class="eyebrow">LIVE PREVIEW</p>
+          <h2>Your resume</h2>
+        </div><span class="preview-page">US LETTER · 1 PAGE</span>
+      </div>
+      <article class="resume-paper" id="resume-preview">
+        <header class="resume-header">
+          <h2 id="preview-name">Your Name</h2>
+          <div class="resume-contact" id="preview-contact"><span>Your email</span><span
+              class="contact-separator">·</span><span>Your phone</span><span
+              class="contact-separator">·</span><span>Your location</span></div>
+        </header>
+        <section class="resume-section" id="preview-summary-section">
+          <h3>Profile</h3>
+          <p id="preview-summary" class="preview-placeholder">Your summary will appear here.</p>
+        </section>
+        <section class="resume-section" id="preview-experience-section">
+          <h3>Experience</h3>
+          <div id="preview-experience">
+            <p class="preview-placeholder">Your experience will appear here.</p>
+          </div>
+        </section>
+        <section class="resume-section" id="preview-education-section">
+          <h3>Education</h3>
+          <div id="preview-education">
+            <p class="preview-placeholder">Your education will appear here.</p>
+          </div>
+        </section>
+        <section class="resume-section" id="preview-skills-section">
+          <h3>Skills</h3>
+          <p id="preview-skills" class="preview-placeholder">Your skills will appear here.</p>
+        </section>
+      </article>
+      <p class="preview-footnote"><span aria-hidden="true">↳</span> Your draft stays in this browser. Print to save a
+        PDF.</p>
+    </aside>
+  </main>
+
+  <template id="experience-template">
+    <article class="entry-card">
+      <div class="entry-card-heading"><span>EXPERIENCE</span><button class="remove-entry" type="button"
+          aria-label="Remove experience">Remove</button></div>
+      <div class="field-grid">
+        <label class="field field-wide">Role or activity<input data-key="role" type="text"
+            placeholder="e.g. Volunteer team lead"></label>
+        <label class="field">Organization<input data-key="organization" type="text"
+            placeholder="Organization or project"></label>
+        <label class="field">Location<input data-key="location" type="text" placeholder="City, State"></label>
+        <label class="field">Start date<input data-key="start" type="text" placeholder="Jun 2025"></label>
+        <label class="field">End date<input data-key="end" type="text" placeholder="Present"></label>
+        <label class="field field-wide">What did you do? <span class="field-hint">One accomplishment per
+            line</span><textarea data-key="details" rows="3"
+            placeholder="Welcomed visitors and answered questions\nOrganized supplies before each event"></textarea></label>
+      </div>
+    </article>
+  </template>
+
+  <template id="education-template">
+    <article class="entry-card">
+      <div class="entry-card-heading"><span>EDUCATION</span><button class="remove-entry" type="button"
+          aria-label="Remove education">Remove</button></div>
+      <div class="field-grid">
+        <label class="field field-wide">School<input data-key="school" type="text"
+            placeholder="e.g. Lincoln High School"></label>
+        <label class="field">City and state<input data-key="location" type="text" placeholder="City, State"></label>
+        <label class="field">Graduation date<input data-key="graduation" type="text"
+            placeholder="Expected Jun 2027"></label>
+        <label class="field field-wide">Coursework, awards, or activities <span class="field-hint">Optional</span><input
+            data-key="details" type="text" placeholder="Robotics Club, Honor Roll"></label>
+      </div>
+    </article>
+  </template>
+</body>
+
+</html>
