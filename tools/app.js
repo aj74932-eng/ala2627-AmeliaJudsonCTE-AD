@@ -223,7 +223,11 @@ function saveDraft() {
 function restoreDraft() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
-    if (!saved || typeof saved !== 'object') return;
+    if (!saved || typeof saved !== 'object') {
+      addEntry('experience');
+      addEntry('education');
+      return;
+    }
     const profile = saved.profile || {};
     Object.entries(profile).forEach(([name, value]) => {
       const field = form.elements.namedItem(name);
@@ -231,8 +235,8 @@ function restoreDraft() {
     });
     const experiences = Array.isArray(saved.experience) ? saved.experience : [];
     const education = Array.isArray(saved.education) ? saved.education : [];
-    (experiences.length ? experiences : [{}]).forEach((entry) => addEntry('experience', entry));
-    (education.length ? education : [{}]).forEach((entry) => addEntry('education', entry));
+    experiences.forEach((entry) => addEntry('experience', entry));
+    education.forEach((entry) => addEntry('education', entry));
   } catch {
     localStorage.removeItem(storageKey);
     addEntry('experience');

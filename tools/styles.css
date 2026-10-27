@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
-
 :root {
   color-scheme: light;
   --ink: #192c2b;
@@ -877,6 +875,14 @@ h1 em {
     padding: 0;
     box-shadow: none;
     font-size: 10pt;
+  }
+
+  .resume-section.empty-section {
+    display: none;
+  }
+
+  .resume-contact.preview-placeholder {
+    display: none;
   }
 
   .resume-section {
