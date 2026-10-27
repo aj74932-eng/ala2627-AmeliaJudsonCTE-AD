@@ -404,6 +404,16 @@ function advanceTurn() {
     : `${currentPlayer.name}, roll when you’re ready.`;
 }
 
+function parseTradeRequest(value) {
+  if (typeof value !== 'string' || !value) return { playerId: null, tileIndex: null };
+  const [playerId, rawTileIndex] = value.split(':');
+  const tileIndex = Number(rawTileIndex);
+  return {
+    playerId: playerId || null,
+    tileIndex: Number.isInteger(tileIndex) ? tileIndex : null
+  };
+}
+
 function applyAction(playerId, action) {
   if (!game || !action || typeof action.type !== 'string') return;
   const player = game.players.find((item) => item.id === playerId);
@@ -444,17 +454,45 @@ function applyAction(playerId, action) {
       addLog(`${player.name} passed on ${tileData[player.position].name}.`);
     } else if (action.type === 'TRADE_PROPOSE') {
       const recipient = game.players.find((item) => item.id === action.to);
-      const offerIndex = Number(action.offer);
-      const requestIndex = Number(action.request);
-      const cash = Number(action.cash) || 0;
-      if (!recipient || recipient.id === player.id || cash < 0 || player.cash < cash) return;
-      if (offerIndex !== 0 && (!Number.isInteger(offerIndex) || !player.properties.includes(offerIndex))) return;
-      if (requestIndex !== 0 && (!Number.isInteger(requestIndex) || !recipient.properties.includes(requestIndex))) return;
+      const offerValue = Number(action.offer);
+      const offerProperty = Number.isInteger(offerValue) && offerValue >= 0 ? offerValue : null;
+      const requestInfo = parseTradeRequest(action.request);
+      const requestProperty = requestInfo.playerId === recipient?.id && Number.isInteger(requestInfo.tileIndex)
+        ? requestInfo.tileIndex
+        : null;
+      const cash = Math.max(0, Number(action.cash) || 0);
+
+      if (!recipient || recipient.id === player.id) {
+        game.message = 'Pick a neighbor to trade with.';
+        updateGame();
+        return;
+      }
+      if (offerProperty !== null && !player.properties.includes(offerProperty)) {
+        game.message = 'You can only trade properties you actually own.';
+        updateGame();
+        return;
+      }
+      if (requestProperty !== null && !recipient.properties.includes(requestProperty)) {
+        game.message = `${recipient.name} does not own that property anymore.`;
+        updateGame();
+        return;
+      }
+      if (offerProperty === null && requestProperty === null && cash === 0) {
+        game.message = 'Add a property or some cash before sending a trade offer.';
+        updateGame();
+        return;
+      }
+      if (cash > 0 && player.cash < cash) {
+        game.message = 'You do not have enough cash for that offer.';
+        updateGame();
+        return;
+      }
+
       game.pendingTrade = {
         from: player.id,
         to: recipient.id,
-        offerProperty: Number.isInteger(offerIndex) && player.properties.includes(offerIndex) ? offerIndex : null,
-        requestProperty: Number.isInteger(requestIndex) && recipient.properties.includes(requestIndex) ? requestIndex : null,
+        offerProperty,
+        requestProperty,
         cash
       };
       game.phase = 'trade';
@@ -623,7 +661,6 @@ function renderTradeControls() {
   const tradeDecline = document.querySelector('#trade-decline');
   const tradeCancel = document.querySelector('#trade-cancel');
   const tradeMessage = document.querySelector('#trade-message');
-  const requestValue = tradeRequest.value || '';
 
   tradeTarget.replaceChildren();
   tradeOffer.replaceChildren();
@@ -637,7 +674,6 @@ function renderTradeControls() {
   const current = game.players[game.current];
   const currentPlayer = game.players.find((player) => player.id === localPlayerId) || current;
   const isCurrentPlayer = current.id === localPlayerId;
-  if (typeof tradeRequest === 'undefined') return;
 
   if (game.pendingTrade) {
     const trade = game.pendingTrade;
@@ -666,11 +702,13 @@ function renderTradeControls() {
   tradeRequest.disabled = !isCurrentPlayer;
   tradeCash.disabled = !isCurrentPlayer;
   tradeButton.hidden = !isCurrentPlayer;
+  tradeButton.disabled = !isCurrentPlayer;
   tradeAccept.hidden = true;
   tradeDecline.hidden = true;
   tradeCancel.hidden = true;
 
   const neighbors = game.players.filter((player) => player.id !== currentPlayer.id && !player.out);
+
   if (isCurrentPlayer) {
     const emptyTarget = document.createElement('option');
     emptyTarget.value = '';
@@ -707,11 +745,16 @@ function renderTradeControls() {
       });
     });
 
-    tradeTarget.value = tradeTarget.querySelector('option[value=""]') ? '' : tradeTarget.value;
-    tradeOffer.value = tradeOffer.querySelector('option[value=""]') ? '' : tradeOffer.value;
-    tradeRequest.value = tradeRequest.querySelector('option[value=""]') ? '' : tradeRequest.value;
-    tradeCash.value = '0';
-    tradeMessage.textContent = 'Trade with a neighbor for cash or a property on your turn.';
+    const offerValue = tradeOffer.value === '' ? null : Number(tradeOffer.value);
+    const requestValue = tradeRequest.value || '';
+    const cashValue = Math.max(0, Number(tradeCash.value) || 0);
+    const offerIsValid = offerValue !== null && Number.isInteger(offerValue) && offerValue >= 0 && currentPlayer.properties.includes(offerValue);
+    const requestIsValid = requestValue.includes(':') && neighbors.some((player) => player.id === requestValue.split(':')[0]);
+    tradeButton.disabled = !tradeTarget.value || (!offerIsValid && !requestIsValid && cashValue === 0);
+    tradeCash.value = String(cashValue || 0);
+    tradeMessage.textContent = tradeButton.disabled
+      ? 'Choose a neighbor and offer at least one property or some cash.'
+      : 'Trade with a neighbor for cash or a property on your turn.';
   } else {
     tradeMessage.textContent = `Waiting for ${current.name} to make a move.`;
   }
@@ -819,15 +862,23 @@ finishButton.addEventListener('click', () => sendAction({ type: 'END' }));
 skipButton.addEventListener('click', () => sendAction({ type: 'END' }));
 tradeButton.addEventListener('click', () => {
   const targetId = tradeTarget.value;
-  const offerValue = Number(tradeOffer.value);
-  const requestValue = tradeRequest.value;
-  const cashValue = Number(tradeCash.value) || 0;
+  const offerValue = tradeOffer.value === '' ? null : Number(tradeOffer.value);
+  const requestValue = tradeRequest.value || '';
+  const cashValue = Math.max(0, Number(tradeCash.value) || 0);
   const requestParts = requestValue ? requestValue.split(':') : [];
-  const requestTile = Number(requestParts[1] ?? '') || 0;
+  const requestTile = requestParts.length > 1 ? requestParts.join(':') : '';
+
+  if (!targetId || ((offerValue === null || !Number.isInteger(offerValue)) && !requestValue && cashValue === 0)) {
+    const current = game.players[game.current];
+    game.message = `Choose a neighbor and offer something before trading with ${current.name}.`;
+    renderGame();
+    return;
+  }
+
   sendAction({
     type: 'TRADE_PROPOSE',
     to: targetId,
-    offer: offerValue,
+    offer: offerValue !== null && Number.isInteger(offerValue) ? offerValue : 0,
     request: requestTile,
     cash: cashValue
   });
