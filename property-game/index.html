@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2eee2">
+  <title>Block Party — Property Game</title>
+  <meta name="description"
+    content="A four-player property trading game. Make a room, invite your friends, and take a chance on the block.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Block Party home"><span class="brand-mark">B</span><span>BLOCK
+        PARTY</span></a>
+    <div class="top-meta"><span class="connection-dot" id="connection-dot"></span><span id="connection-label">TABLE
+        OPEN</span></div>
+  </header>
+
+  <main class="page-shell">
+    <section class="setup-view" id="setup-view" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <p class="eyebrow">A LITTLE FRIENDLY COMPETITION · 2–4 PLAYERS</p>
+        <h1 id="page-title">Take a little<br><em>piece of the city.</em></h1>
+        <p class="intro-text">Roll the dice, buy up the block, and collect rent. Make the smartest moves and be the last
+          one standing.</p>
+        <div class="mini-board" aria-hidden="true"><span class="mini-tile mini-coral"></span><span
+            class="mini-tile mini-yellow"></span><span class="mini-tile mini-green"></span><span
+            class="mini-tile mini-blue"></span><span class="mini-tile mini-coral"></span><span
+            class="mini-tile mini-yellow"></span><span class="mini-tile mini-green"></span><span
+            class="mini-tile mini-blue"></span><span class="mini-tile mini-coral"></span><span
+            class="mini-tile mini-yellow"></span><span class="mini-tile mini-green"></span><span
+            class="mini-tile mini-blue"></span></div>
+        <p class="edition-note">THE NEIGHBORHOOD EDITION <span>NO. 001</span></p>
+      </div>
+      <form class="setup-panel" id="setup-form">
+        <div class="panel-kicker"><span class="small-square"></span><span id="setup-mode">START A TABLE</span></div>
+        <label for="player-name">YOUR NAME</label>
+        <input id="player-name" name="name" type="text" maxlength="16" autocomplete="nickname"
+          placeholder="What should we call you?" required>
+        <button class="primary-button" id="primary-action" type="submit"><span id="primary-label">Create a
+            room</span><span aria-hidden="true">↗</span></button>
+        <p class="form-note" id="setup-message" role="status">Make a room, then send the invite link to up to three
+          friends.</p>
+        <div class="panel-rule"></div>
+        <p class="privacy-note">Rooms are hosted by the person who starts them. Keep their game tab open while you play.
+        </p>
+      </form>
+    </section>
+
+    <section class="game-view" id="game-view" hidden aria-label="Game room">
+      <div class="game-heading">
+        <div>
+          <p class="eyebrow">THE NEIGHBORHOOD EDITION</p>
+          <h1>Block Party</h1>
+        </div>
+        <div class="room-tag"><span class="connection-dot" id="room-dot"></span><span id="room-label">CONNECTING</span>
+        </div>
+      </div>
+
+      <div class="game-layout">
+        <section class="board-wrap" aria-label="Game board">
+          <div class="board-frame">
+            <div class="board" id="board">
+              <section class="board-center" aria-live="polite">
+                <p class="center-kicker" id="center-kicker">ROOM LOBBY</p>
+                <h2 id="center-title">Waiting for<br>the neighbors</h2>
+                <div class="dice-display" id="dice-display" aria-label="Last dice roll"><span>—</span><span>—</span>
+                </div>
+                <p class="center-message" id="center-message">Share the room link to bring everyone to the table.</p>
+                <div class="lobby-controls" id="lobby-controls" hidden>
+                  <div class="share-row" id="share-zone" hidden>
+                    <input id="invite-link" type="text" aria-label="Room invite link" readonly>
+                    <button class="copy-button" id="copy-link" type="button" title="Copy invite link"
+                      aria-label="Copy invite link">⧉</button>
+                  </div>
+                  <button class="primary-button start-button" id="start-game" type="button" hidden><span>Start
+                      game</span><span aria-hidden="true">↗</span></button>
+                  <p class="lobby-hint" id="lobby-hint"></p>
+                </div>
+              </section>
+            </div>
+          </div>
+          <div class="board-caption"><span>20 STREETS · 1 WINNER</span><span id="board-turn">WAITING FOR PLAYERS</span>
+          </div>
+        </section>
+
+        <aside class="side-panel">
+          <section class="players-section">
+            <div class="section-heading">
+              <h2>At the table</h2><span class="player-count" id="player-count">0 / 4</span>
+            </div>
+            <div class="player-list" id="player-list"></div>
+          </section>
+          <section class="turn-section">
+            <div class="section-heading">
+              <h2 id="turn-heading">Make your move</h2><span class="turn-number" id="turn-number">—</span>
+            </div>
+            <p class="turn-copy" id="turn-copy">The dice are ready when your room is.</p>
+            <div class="action-buttons">
+              <button class="primary-button action-button" id="roll-button" type="button" hidden><span>Roll the
+                  dice</span><span aria-hidden="true">⚄</span></button>
+              <button class="primary-button action-button" id="buy-button" type="button" hidden><span>Buy this
+                  street</span><span aria-hidden="true">↗</span></button>
+              <button class="secondary-button action-button" id="pass-button" type="button" hidden>Leave it for
+                now</button>
+              <button class="primary-button action-button" id="finish-button" type="button" hidden><span>End
+                  turn</span><span aria-hidden="true">→</span></button>
+              <button class="primary-button action-button" id="skip-button" type="button" hidden><span>Serve your
+                  turn</span><span aria-hidden="true">→</span></button>
+            </div>
+          </section>
+          <section class="feed-section">
+            <div class="section-heading">
+              <h2>Around town</h2><span class="live-mark">LIVE</span>
+            </div>
+            <ol class="event-log" id="event-log" aria-live="polite"></ol>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><span>BLOCK PARTY / PROPERTY GAME</span><span>GOOD LUCK OUT THERE</span></footer>
+</body>
+
+</html>
