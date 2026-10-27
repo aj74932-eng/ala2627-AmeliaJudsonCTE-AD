@@ -119,6 +119,39 @@
                   turn</span><span aria-hidden="true">→</span></button>
             </div>
           </section>
+          <section class="trade-panel" id="trade-panel" hidden>
+            <div class="section-heading">
+              <h2>Trade block</h2><span class="live-mark">NEW</span>
+            </div>
+            <div class="trade-form">
+              <label class="trade-field">
+                <span>Trade with</span>
+                <select id="trade-target"></select>
+              </label>
+              <label class="trade-field">
+                <span>Offer a property</span>
+                <select id="trade-offer"></select>
+              </label>
+              <label class="trade-field">
+                <span>Request a property</span>
+                <select id="trade-request"></select>
+              </label>
+              <label class="trade-field">
+                <span>Cash</span>
+                <input id="trade-cash" type="number" min="0" step="10" value="0">
+              </label>
+              <div class="trade-actions">
+                <button class="primary-button trade-button" id="trade-button" type="button"><span>Offer
+                    trade</span><span aria-hidden="true">⇄</span></button>
+                <button class="primary-button trade-button" id="trade-accept" type="button"
+                  hidden><span>Accept</span><span aria-hidden="true">✓</span></button>
+                <button class="secondary-button trade-button" id="trade-decline" type="button" hidden>Decline</button>
+                <button class="secondary-button trade-button" id="trade-cancel" type="button" hidden>Cancel
+                  trade</button>
+              </div>
+              <p class="trade-message" id="trade-message">Trade with a neighbor anytime on your turn.</p>
+            </div>
+          </section>
           <section class="feed-section">
             <div class="section-heading">
               <h2>Around town</h2><span class="live-mark">LIVE</span>

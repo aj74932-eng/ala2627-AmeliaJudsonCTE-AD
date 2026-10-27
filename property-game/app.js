@@ -3,7 +3,7 @@ const tileData = [
   { name: 'Seaglass Lane', type: 'property', group: 'coral', price: 100, rent: 20 },
   { name: 'Lucky Break', type: 'event', special: '✦' },
   { name: 'Lantern Lane', type: 'property', group: 'coral', price: 120, rent: 24 },
-  { name: 'City Tax', type: 'tax', amount: 100, special: '−$' },
+  { name: 'City Tax', type: 'tax', amount: 80, special: '−$' },
   { name: 'Harbor View', type: 'property', group: 'blue', price: 140, rent: 28 },
   { name: 'Treasure Chest', type: 'event', special: '✦' },
   { name: 'Boardwalk Market', type: 'property', group: 'blue', price: 160, rent: 32 },
@@ -18,10 +18,14 @@ const tileData = [
   { name: 'Treasure Chest', type: 'event', special: '✦' },
   { name: 'Moonlight Blvd', type: 'property', group: 'plum', price: 260, rent: 52 },
   { name: 'Go to Timeout', type: 'go-to-jail', special: '!' },
-  { name: 'Victory Way', type: 'property', group: 'plum', price: 280, rent: 56 }
+  { name: 'Victory Way', type: 'property', group: 'plum', price: 280, rent: 56 },
+  { name: 'Rosewood Row', type: 'property', group: 'orange', price: 300, rent: 60 },
+  { name: 'Market Day', type: 'event', special: '✦' },
+  { name: 'Cedar Court', type: 'property', group: 'orange', price: 320, rent: 64 },
+  { name: 'Harbor Fund', type: 'tax', amount: 100, special: '−$' }
 ];
 
-const groupColors = { coral: '#e46b52', blue: '#70a5bb', green: '#79a47c', yellow: '#e2b83f', plum: '#9c789e' };
+const groupColors = { coral: '#e46b52', blue: '#70a5bb', green: '#79a47c', yellow: '#e2b83f', plum: '#9c789e', orange: '#d88942', teal: '#4f9aa0' };
 const pawnColors = ['#e46b52', '#367da0', '#daa83d', '#745b92'];
 const luckCards = [
   { amount: 120, text: 'A pop-up market is a hit. Collect $120.' },
@@ -70,6 +74,14 @@ const buyButton = document.querySelector('#buy-button');
 const passButton = document.querySelector('#pass-button');
 const finishButton = document.querySelector('#finish-button');
 const skipButton = document.querySelector('#skip-button');
+const tradeButton = document.querySelector('#trade-button');
+const tradeAccept = document.querySelector('#trade-accept');
+const tradeDecline = document.querySelector('#trade-decline');
+const tradeCancel = document.querySelector('#trade-cancel');
+const tradeTarget = document.querySelector('#trade-target');
+const tradeOffer = document.querySelector('#trade-offer');
+const tradeRequest = document.querySelector('#trade-request');
+const tradeCash = document.querySelector('#trade-cash');
 const actionButtons = [rollButton, buyButton, passButton, finishButton, skipButton];
 
 function showSetupMessage(message) {
@@ -129,6 +141,7 @@ function makeGame(hostName) {
     phase: 'lobby',
     current: 0,
     lastRoll: null,
+    pendingTrade: null,
     message: 'Share the room link to bring everyone to the table.',
     log: [`${host.name} opened the table.`],
     bank: 0
@@ -144,6 +157,7 @@ function publicGame() {
     phase: game.phase,
     current: game.current,
     lastRoll: game.lastRoll,
+    pendingTrade: game.pendingTrade,
     message: game.message,
     log: game.log,
     bank: game.bank
@@ -428,6 +442,57 @@ function applyAction(playerId, action) {
       game.phase = 'end';
       game.message = `${player.name} left ${tileData[player.position].name} for the next neighbor.`;
       addLog(`${player.name} passed on ${tileData[player.position].name}.`);
+    } else if (action.type === 'TRADE_PROPOSE') {
+      const recipient = game.players.find((item) => item.id === action.to);
+      const offerIndex = Number(action.offer);
+      const requestIndex = Number(action.request);
+      const cash = Number(action.cash) || 0;
+      if (!recipient || recipient.id === player.id || cash < 0 || player.cash < cash) return;
+      if (offerIndex !== 0 && (!Number.isInteger(offerIndex) || !player.properties.includes(offerIndex))) return;
+      if (requestIndex !== 0 && (!Number.isInteger(requestIndex) || !recipient.properties.includes(requestIndex))) return;
+      game.pendingTrade = {
+        from: player.id,
+        to: recipient.id,
+        offerProperty: Number.isInteger(offerIndex) && player.properties.includes(offerIndex) ? offerIndex : null,
+        requestProperty: Number.isInteger(requestIndex) && recipient.properties.includes(requestIndex) ? requestIndex : null,
+        cash
+      };
+      game.phase = 'trade';
+      game.message = `${player.name} is offering ${recipient.name} a trade.`;
+      addLog(`${player.name} proposed a trade to ${recipient.name}.`);
+    } else if (action.type === 'TRADE_CANCEL' && game.pendingTrade && game.pendingTrade.from === player.id) {
+      game.pendingTrade = null;
+      game.phase = 'end';
+      game.message = `${player.name} canceled the trade.`;
+      addLog(`${player.name} canceled the trade.`);
+    } else if (action.type === 'TRADE_DECLINE' && game.pendingTrade && game.pendingTrade.to === player.id) {
+      game.pendingTrade = null;
+      game.phase = 'end';
+      game.message = `${player.name} declined the trade.`;
+      addLog(`${player.name} declined the trade.`);
+    } else if (action.type === 'TRADE_ACCEPT' && game.pendingTrade && game.pendingTrade.to === player.id) {
+      const trade = game.pendingTrade;
+      const proposer = game.players.find((item) => item.id === trade.from);
+      const recipient = game.players.find((item) => item.id === trade.to);
+      if (!proposer || !recipient) return;
+
+      if (trade.cash > 0) {
+        proposer.cash -= trade.cash;
+        recipient.cash += trade.cash;
+      }
+      if (trade.offerProperty !== null) {
+        proposer.properties = proposer.properties.filter((tileIndex) => tileIndex !== trade.offerProperty);
+        recipient.properties.push(trade.offerProperty);
+      }
+      if (trade.requestProperty !== null) {
+        recipient.properties = recipient.properties.filter((tileIndex) => tileIndex !== trade.requestProperty);
+        proposer.properties.push(trade.requestProperty);
+      }
+
+      game.pendingTrade = null;
+      game.phase = 'end';
+      game.message = `${player.name} accepted the trade with ${proposer.name}.`;
+      addLog(`${player.name} completed a trade with ${proposer.name}.`);
     } else if (action.type === 'END' && game.phase === 'roll' && player.skipNextTurn) {
       player.skipNextTurn = false;
       addLog(`${player.name} served a timeout.`);
@@ -443,11 +508,19 @@ function applyAction(playerId, action) {
   updateGame();
 }
 
+function getBoardCoordinates(index) {
+  const positions = [];
+  for (let column = 1; column <= 7; column += 1) positions.push({ row: 1, column });
+  for (let row = 2; row <= 7; row += 1) positions.push({ row, column: 7 });
+  for (let column = 6; column >= 1; column -= 1) positions.push({ row: 7, column });
+  for (let row = 6; row >= 2; row -= 1) positions.push({ row, column: 1 });
+  return positions[index] || { row: 4, column: 4 };
+}
+
 function createTile(index) {
   const tile = tileData[index];
   const cell = document.createElement('div');
-  const row = index <= 5 ? 6 : index <= 10 ? 11 - index : index <= 15 ? 1 : index - 14;
-  const column = index <= 5 ? 6 - index : index <= 10 ? 1 : index <= 15 ? index - 9 : 6;
+  const { row, column } = getBoardCoordinates(index);
   cell.className = `board-tile tile-type-${tile.type}`;
   cell.style.gridRow = String(row);
   cell.style.gridColumn = String(column);
@@ -539,9 +612,114 @@ function renderPlayers() {
   document.querySelector('#player-count').textContent = `${game.players.length} / 4`;
 }
 
+function renderTradeControls() {
+  const tradePanel = document.querySelector('#trade-panel');
+  const tradeTarget = document.querySelector('#trade-target');
+  const tradeOffer = document.querySelector('#trade-offer');
+  const tradeRequest = document.querySelector('#trade-request');
+  const tradeCash = document.querySelector('#trade-cash');
+  const tradeButton = document.querySelector('#trade-button');
+  const tradeAccept = document.querySelector('#trade-accept');
+  const tradeDecline = document.querySelector('#trade-decline');
+  const tradeCancel = document.querySelector('#trade-cancel');
+  const tradeMessage = document.querySelector('#trade-message');
+  const requestValue = tradeRequest.value || '';
+
+  tradeTarget.replaceChildren();
+  tradeOffer.replaceChildren();
+  tradeRequest.replaceChildren();
+
+  if (!game.started || game.phase === 'finished') {
+    tradePanel.hidden = true;
+    return;
+  }
+
+  const current = game.players[game.current];
+  const currentPlayer = game.players.find((player) => player.id === localPlayerId) || current;
+  const isCurrentPlayer = current.id === localPlayerId;
+  if (typeof tradeRequest === 'undefined') return;
+
+  if (game.pendingTrade) {
+    const trade = game.pendingTrade;
+    const isRecipient = trade.to === localPlayerId;
+    const isProposer = trade.from === localPlayerId;
+    tradePanel.hidden = false;
+    tradeTarget.disabled = true;
+    tradeOffer.disabled = true;
+    tradeRequest.disabled = true;
+    tradeCash.disabled = true;
+    tradeButton.hidden = true;
+    tradeAccept.hidden = !isRecipient;
+    tradeDecline.hidden = !isRecipient;
+    tradeCancel.hidden = !isProposer;
+    tradeMessage.textContent = isRecipient
+      ? `${game.players.find((player) => player.id === trade.from)?.name || 'A neighbor'} offered ${trade.cash ? '$' + trade.cash : 'a trade'}. Decide whether to accept.`
+      : isProposer
+        ? `Waiting for ${game.players.find((player) => player.id === trade.to)?.name || 'a neighbor'} to respond.`
+        : 'A trade is on the table.';
+    return;
+  }
+
+  tradePanel.hidden = !(isCurrentPlayer && (game.phase === 'roll' || game.phase === 'end'));
+  tradeTarget.disabled = !isCurrentPlayer;
+  tradeOffer.disabled = !isCurrentPlayer;
+  tradeRequest.disabled = !isCurrentPlayer;
+  tradeCash.disabled = !isCurrentPlayer;
+  tradeButton.hidden = !isCurrentPlayer;
+  tradeAccept.hidden = true;
+  tradeDecline.hidden = true;
+  tradeCancel.hidden = true;
+
+  const neighbors = game.players.filter((player) => player.id !== currentPlayer.id && !player.out);
+  if (isCurrentPlayer) {
+    const emptyTarget = document.createElement('option');
+    emptyTarget.value = '';
+    emptyTarget.textContent = 'Choose a neighbor';
+    tradeTarget.append(emptyTarget);
+    neighbors.forEach((player) => {
+      const option = document.createElement('option');
+      option.value = player.id;
+      option.textContent = player.name;
+      tradeTarget.append(option);
+    });
+
+    const emptyOffer = document.createElement('option');
+    emptyOffer.value = '';
+    emptyOffer.textContent = 'Pick a property to give';
+    tradeOffer.append(emptyOffer);
+    currentPlayer.properties.forEach((tileIndex) => {
+      const option = document.createElement('option');
+      option.value = String(tileIndex);
+      option.textContent = `${tileData[tileIndex].name} · $${tileData[tileIndex].price}`;
+      tradeOffer.append(option);
+    });
+
+    const emptyRequest = document.createElement('option');
+    emptyRequest.value = '';
+    emptyRequest.textContent = 'Pick a property to want';
+    tradeRequest.append(emptyRequest);
+    neighbors.forEach((player) => {
+      player.properties.forEach((tileIndex) => {
+        const option = document.createElement('option');
+        option.value = `${player.id}:${tileIndex}`;
+        option.textContent = `${player.name} · ${tileData[tileIndex].name}`;
+        tradeRequest.append(option);
+      });
+    });
+
+    tradeTarget.value = tradeTarget.querySelector('option[value=""]') ? '' : tradeTarget.value;
+    tradeOffer.value = tradeOffer.querySelector('option[value=""]') ? '' : tradeOffer.value;
+    tradeRequest.value = tradeRequest.querySelector('option[value=""]') ? '' : tradeRequest.value;
+    tradeCash.value = '0';
+    tradeMessage.textContent = 'Trade with a neighbor for cash or a property on your turn.';
+  } else {
+    tradeMessage.textContent = `Waiting for ${current.name} to make a move.`;
+  }
+}
+
 function renderActions() {
   actionButtons.forEach((button) => { button.hidden = true; });
-  if (!game.started || game.phase === 'finished') return;
+  if (!game.started || game.phase === 'finished' || game.phase === 'trade') return;
   const current = game.players[game.current];
   const myTurn = current.id === localPlayerId;
   if (game.phase === 'roll' && current.skipNextTurn) {
@@ -567,6 +745,7 @@ function renderGame() {
   renderBoard();
   renderPlayers();
   renderActions();
+  renderTradeControls();
 
   const current = game.players[game.current];
   document.querySelector('#board-turn').textContent = game.started
@@ -638,6 +817,24 @@ buyButton.addEventListener('click', () => sendAction({ type: 'BUY' }));
 passButton.addEventListener('click', () => sendAction({ type: 'PASS' }));
 finishButton.addEventListener('click', () => sendAction({ type: 'END' }));
 skipButton.addEventListener('click', () => sendAction({ type: 'END' }));
+tradeButton.addEventListener('click', () => {
+  const targetId = tradeTarget.value;
+  const offerValue = Number(tradeOffer.value);
+  const requestValue = tradeRequest.value;
+  const cashValue = Number(tradeCash.value) || 0;
+  const requestParts = requestValue ? requestValue.split(':') : [];
+  const requestTile = Number(requestParts[1] ?? '') || 0;
+  sendAction({
+    type: 'TRADE_PROPOSE',
+    to: targetId,
+    offer: offerValue,
+    request: requestTile,
+    cash: cashValue
+  });
+});
+tradeAccept.addEventListener('click', () => sendAction({ type: 'TRADE_ACCEPT' }));
+tradeDecline.addEventListener('click', () => sendAction({ type: 'TRADE_DECLINE' }));
+tradeCancel.addEventListener('click', () => sendAction({ type: 'TRADE_CANCEL' }));
 
 window.addEventListener('beforeunload', (event) => {
   if (isHost() && game?.started) {

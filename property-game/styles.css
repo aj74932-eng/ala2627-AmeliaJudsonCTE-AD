@@ -381,8 +381,8 @@ p {
   display: grid;
   width: 100%;
   aspect-ratio: 1;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-rows: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(7, minmax(0, 1fr));
   gap: 4px;
   background: var(--green-dark);
 }
@@ -501,7 +501,7 @@ p {
 }
 
 .board-center {
-  grid-area: 2 / 2 / 6 / 6;
+  grid-area: 3 / 3 / 5 / 5;
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -608,6 +608,7 @@ p {
 
 .players-section,
 .turn-section,
+.trade-panel,
 .feed-section {
   padding: 15px 16px;
   border: 1px solid var(--line);
@@ -616,6 +617,52 @@ p {
 
 .turn-section {
   background: #e6ecdc;
+}
+
+.trade-panel {
+  background: #f3edd6;
+}
+
+.trade-form {
+  display: grid;
+  gap: 11px;
+}
+
+.trade-field {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font: 10px var(--mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.trade-field select,
+.trade-field input {
+  min-height: 36px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  padding: 7px 9px;
+  font: inherit;
+}
+
+.trade-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.trade-button {
+  width: 100%;
+  justify-content: center;
+}
+
+.trade-message {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
 }
 
 .section-heading {
