@@ -381,8 +381,8 @@ p {
   display: grid;
   width: 100%;
   aspect-ratio: 1;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-template-rows: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  grid-template-rows: repeat(11, minmax(0, 1fr));
   gap: 4px;
   background: var(--green-dark);
 }
@@ -501,7 +501,7 @@ p {
 }
 
 .board-center {
-  grid-area: 3 / 3 / 5 / 5;
+  grid-area: 3 / 3 / 10 / 10;
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -645,6 +645,12 @@ p {
   color: var(--ink);
   padding: 7px 9px;
   font: inherit;
+}
+
+.trade-field select[multiple] {
+  min-height: 92px;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .trade-actions {

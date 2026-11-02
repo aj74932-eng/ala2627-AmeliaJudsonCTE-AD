@@ -1,31 +1,47 @@
 const tileData = [
   { name: 'START', type: 'start', color: '#245c43', special: '↗' },
-  { name: 'Seaglass Lane', type: 'property', group: 'coral', price: 100, rent: 20 },
+  { name: 'Pebble Court', type: 'property', group: 'brown', price: 60, rent: 10 },
+  { name: 'Community Chest', type: 'event', special: '✦' },
+  { name: 'Tidepool Terrace', type: 'property', group: 'brown', price: 60, rent: 12 },
+  { name: 'City Tax', type: 'tax', amount: 100, special: '−$' },
+  { name: 'Harbor Line', type: 'railroad', price: 200, rent: 25, special: '↔' },
+  { name: 'Seaglass Lane', type: 'property', group: 'light-blue', price: 100, rent: 18 },
   { name: 'Lucky Break', type: 'event', special: '✦' },
-  { name: 'Lantern Lane', type: 'property', group: 'coral', price: 120, rent: 24 },
-  { name: 'City Tax', type: 'tax', amount: 80, special: '−$' },
-  { name: 'Harbor View', type: 'property', group: 'blue', price: 140, rent: 28 },
-  { name: 'Treasure Chest', type: 'event', special: '✦' },
-  { name: 'Boardwalk Market', type: 'property', group: 'blue', price: 160, rent: 32 },
-  { name: 'Free Parking', type: 'parking', special: 'P' },
-  { name: 'Orchard Row', type: 'property', group: 'green', price: 180, rent: 36 },
+  { name: 'Lantern Lane', type: 'property', group: 'light-blue', price: 100, rent: 18 },
+  { name: 'Orchard Walk', type: 'property', group: 'light-blue', price: 120, rent: 20 },
   { name: 'Just Visiting', type: 'jail', special: '⌂' },
-  { name: 'Maple Heights', type: 'property', group: 'green', price: 200, rent: 40 },
+  { name: 'Maple Street', type: 'property', group: 'pink', price: 140, rent: 24 },
+  { name: 'Power Company', type: 'utility', price: 150, special: '⚡' },
+  { name: 'Rosewood Row', type: 'property', group: 'pink', price: 140, rent: 24 },
+  { name: 'Cedar Court', type: 'property', group: 'pink', price: 160, rent: 28 },
+  { name: 'Coastline Line', type: 'railroad', price: 200, rent: 25, special: '↔' },
+  { name: 'Market Street', type: 'property', group: 'orange', price: 180, rent: 32 },
+  { name: 'Community Chest', type: 'event', special: '✦' },
+  { name: 'Boardwalk Market', type: 'property', group: 'orange', price: 180, rent: 32 },
+  { name: 'Harbor View', type: 'property', group: 'orange', price: 200, rent: 36 },
+  { name: 'Free Parking', type: 'parking', special: 'P' },
+  { name: 'Bluebell Avenue', type: 'property', group: 'red', price: 220, rent: 40 },
   { name: 'Lucky Break', type: 'event', special: '✦' },
-  { name: 'Skyline Avenue', type: 'property', group: 'yellow', price: 220, rent: 44 },
-  { name: 'Power Bill', type: 'tax', amount: 120, special: '−$' },
-  { name: 'Bluebell Park', type: 'property', group: 'yellow', price: 240, rent: 48 },
-  { name: 'Treasure Chest', type: 'event', special: '✦' },
-  { name: 'Moonlight Blvd', type: 'property', group: 'plum', price: 260, rent: 52 },
+  { name: 'Moonlight Blvd', type: 'property', group: 'red', price: 220, rent: 40 },
+  { name: 'Victory Way', type: 'property', group: 'red', price: 240, rent: 44 },
+  { name: 'Garden Line', type: 'railroad', price: 200, rent: 25, special: '↔' },
+  { name: 'Skyline Avenue', type: 'property', group: 'yellow', price: 260, rent: 48 },
+  { name: 'Maple Heights', type: 'property', group: 'yellow', price: 260, rent: 48 },
+  { name: 'Water Works', type: 'utility', price: 150, special: '◉' },
+  { name: 'Orchard Row', type: 'property', group: 'yellow', price: 280, rent: 52 },
   { name: 'Go to Timeout', type: 'go-to-jail', special: '!' },
-  { name: 'Victory Way', type: 'property', group: 'plum', price: 280, rent: 56 },
-  { name: 'Rosewood Row', type: 'property', group: 'orange', price: 300, rent: 60 },
-  { name: 'Market Day', type: 'event', special: '✦' },
-  { name: 'Cedar Court', type: 'property', group: 'orange', price: 320, rent: 64 },
-  { name: 'Harbor Fund', type: 'tax', amount: 100, special: '−$' }
+  { name: 'Garden Gate', type: 'property', group: 'green', price: 300, rent: 56 },
+  { name: 'Clover Park', type: 'property', group: 'green', price: 300, rent: 56 },
+  { name: 'Community Chest', type: 'event', special: '✦' },
+  { name: 'Juniper Gardens', type: 'property', group: 'green', price: 320, rent: 60 },
+  { name: 'Riverside Line', type: 'railroad', price: 200, rent: 25, special: '↔' },
+  { name: 'Lucky Break', type: 'event', special: '✦' },
+  { name: 'Crown Point', type: 'property', group: 'dark-blue', price: 350, rent: 70 },
+  { name: 'Luxury Tax', type: 'tax', amount: 50, special: '−$' },
+  { name: 'Grand Avenue', type: 'property', group: 'dark-blue', price: 400, rent: 80 }
 ];
 
-const groupColors = { coral: '#e46b52', blue: '#70a5bb', green: '#79a47c', yellow: '#e2b83f', plum: '#9c789e', orange: '#d88942', teal: '#4f9aa0' };
+const groupColors = { brown: '#8b5a3c', 'light-blue': '#75bfd0', pink: '#d77da1', orange: '#e38a45', red: '#d9564d', yellow: '#e2b83f', green: '#63a276', 'dark-blue': '#416b9d' };
 const pawnColors = ['#e46b52', '#367da0', '#daa83d', '#745b92'];
 const luckCards = [
   { amount: 120, text: 'A pop-up market is a hit. Collect $120.' },
@@ -82,6 +98,7 @@ const tradeTarget = document.querySelector('#trade-target');
 const tradeOffer = document.querySelector('#trade-offer');
 const tradeRequest = document.querySelector('#trade-request');
 const tradeCash = document.querySelector('#trade-cash');
+const tradeRequestCash = document.querySelector('#trade-request-cash');
 const actionButtons = [rollButton, buyButton, passButton, finishButton, skipButton];
 
 function showSetupMessage(message) {
@@ -336,14 +353,22 @@ function changeCash(player, amount, reason) {
 
 function resolveTile(player) {
   const tile = tileData[player.position];
-  if (tile.type === 'property') {
+  if (tile.type === 'property' || tile.type === 'railroad' || tile.type === 'utility') {
     const owner = game.players.find((item) => item.properties.includes(player.position));
     if (!owner) {
       game.phase = 'buy';
       game.message = `${tile.name} is available for $${tile.price}. Buy it or leave it.`;
     } else if (owner.id !== player.id) {
-      const ownsGroup = tileData.filter((item, index) => item.type === 'property' && item.group === tile.group && owner.properties.includes(index)).length === 2;
-      const rent = tile.rent * (ownsGroup ? 2 : 1);
+      const ownedInSet = tileData.filter((item, index) => item.group && item.group === tile.group && owner.properties.includes(index)).length;
+      const groupSize = tileData.filter((item) => item.group === tile.group).length;
+      const ownsGroup = tile.group && ownedInSet === groupSize;
+      const railroadsOwned = tileData.filter((item, index) => item.type === 'railroad' && owner.properties.includes(index)).length;
+      const utilitiesOwned = tileData.filter((item, index) => item.type === 'utility' && owner.properties.includes(index)).length;
+      const rent = tile.type === 'railroad'
+        ? tile.rent * (2 ** (railroadsOwned - 1))
+        : tile.type === 'utility'
+          ? (game.lastRoll[0] + game.lastRoll[1]) * (utilitiesOwned === 2 ? 10 : 4)
+          : tile.rent * (ownsGroup ? 2 : 1);
       if (changeCash(player, -rent, `${player.name} could not pay rent.`)) {
         owner.cash += rent;
         game.phase = 'end';
@@ -404,16 +429,6 @@ function advanceTurn() {
     : `${currentPlayer.name}, roll when you’re ready.`;
 }
 
-function parseTradeRequest(value) {
-  if (typeof value !== 'string' || !value) return { playerId: null, tileIndex: null };
-  const [playerId, rawTileIndex] = value.split(':');
-  const tileIndex = Number(rawTileIndex);
-  return {
-    playerId: playerId || null,
-    tileIndex: Number.isInteger(tileIndex) ? tileIndex : null
-  };
-}
-
 function applyAction(playerId, action) {
   if (!game || !action || typeof action.type !== 'string') return;
   const player = game.players.find((item) => item.id === playerId);
@@ -425,7 +440,7 @@ function applyAction(playerId, action) {
     game.current = 0;
     game.message = `${game.players[0].name}, roll when you’re ready.`;
     addLog('The game is on.');
-  } else if (playerId === game.players[game.current]?.id) {
+  } else if (playerId === game.players[game.current]?.id || (game.pendingTrade && [game.pendingTrade.from, game.pendingTrade.to].includes(playerId))) {
     if (action.type === 'ROLL' && game.started && game.phase === 'roll' && !player.skipNextTurn) {
       const first = Math.floor(Math.random() * 6) + 1;
       const second = Math.floor(Math.random() * 6) + 1;
@@ -442,7 +457,7 @@ function applyAction(playerId, action) {
     } else if (action.type === 'BUY' && game.phase === 'buy') {
       const tile = tileData[player.position];
       const alreadyOwned = game.players.some((item) => item.properties.includes(player.position));
-      if (tile.type !== 'property' || alreadyOwned || player.cash < tile.price) return;
+      if (!['property', 'railroad', 'utility'].includes(tile.type) || alreadyOwned || player.cash < tile.price) return;
       player.cash -= tile.price;
       player.properties.push(player.position);
       game.phase = 'end';
@@ -454,36 +469,28 @@ function applyAction(playerId, action) {
       addLog(`${player.name} passed on ${tileData[player.position].name}.`);
     } else if (action.type === 'TRADE_PROPOSE') {
       const recipient = game.players.find((item) => item.id === action.to);
-      const offerValue = Number(action.offer);
-      const offerProperty = Number.isInteger(offerValue) && offerValue >= 0 ? offerValue : null;
-      const requestInfo = parseTradeRequest(action.request);
-      const requestProperty = requestInfo.playerId === recipient?.id && Number.isInteger(requestInfo.tileIndex)
-        ? requestInfo.tileIndex
-        : null;
-      const cash = Math.max(0, Number(action.cash) || 0);
+      const offerProperties = [...new Set((Array.isArray(action.offerProperties) ? action.offerProperties : []).map(Number))];
+      const requestProperties = [...new Set((Array.isArray(action.requestProperties) ? action.requestProperties : []).map(Number))];
+      const cash = Math.floor(Math.max(0, Number(action.cash) || 0));
+      const requestCash = Math.floor(Math.max(0, Number(action.requestCash) || 0));
 
-      if (!recipient || recipient.id === player.id) {
+      if (!recipient || recipient.id === player.id || recipient.out) {
         game.message = 'Pick a neighbor to trade with.';
         updateGame();
         return;
       }
-      if (offerProperty !== null && !player.properties.includes(offerProperty)) {
-        game.message = 'You can only trade properties you actually own.';
+      if (offerProperties.some((tileIndex) => !player.properties.includes(tileIndex)) || requestProperties.some((tileIndex) => !recipient.properties.includes(tileIndex))) {
+        game.message = 'A property in this offer is no longer owned by the player trading it.';
         updateGame();
         return;
       }
-      if (requestProperty !== null && !recipient.properties.includes(requestProperty)) {
-        game.message = `${recipient.name} does not own that property anymore.`;
-        updateGame();
-        return;
-      }
-      if (offerProperty === null && requestProperty === null && cash === 0) {
+      if (!offerProperties.length && !requestProperties.length && cash === 0 && requestCash === 0) {
         game.message = 'Add a property or some cash before sending a trade offer.';
         updateGame();
         return;
       }
-      if (cash > 0 && player.cash < cash) {
-        game.message = 'You do not have enough cash for that offer.';
+      if (player.cash < cash || recipient.cash < requestCash) {
+        game.message = 'One of you does not have enough cash for this offer.';
         updateGame();
         return;
       }
@@ -491,9 +498,10 @@ function applyAction(playerId, action) {
       game.pendingTrade = {
         from: player.id,
         to: recipient.id,
-        offerProperty,
-        requestProperty,
-        cash
+        offerProperties,
+        requestProperties,
+        cash,
+        requestCash
       };
       game.phase = 'trade';
       game.message = `${player.name} is offering ${recipient.name} a trade.`;
@@ -514,18 +522,21 @@ function applyAction(playerId, action) {
       const recipient = game.players.find((item) => item.id === trade.to);
       if (!proposer || !recipient) return;
 
-      if (trade.cash > 0) {
-        proposer.cash -= trade.cash;
-        recipient.cash += trade.cash;
+      if (proposer.cash < trade.cash || recipient.cash < trade.requestCash
+        || trade.offerProperties.some((tileIndex) => !proposer.properties.includes(tileIndex))
+        || trade.requestProperties.some((tileIndex) => !recipient.properties.includes(tileIndex))) {
+        game.pendingTrade = null;
+        game.phase = 'end';
+        game.message = 'The trade could not be completed because its terms changed.';
+        updateGame();
+        return;
       }
-      if (trade.offerProperty !== null) {
-        proposer.properties = proposer.properties.filter((tileIndex) => tileIndex !== trade.offerProperty);
-        recipient.properties.push(trade.offerProperty);
-      }
-      if (trade.requestProperty !== null) {
-        recipient.properties = recipient.properties.filter((tileIndex) => tileIndex !== trade.requestProperty);
-        proposer.properties.push(trade.requestProperty);
-      }
+      proposer.cash += trade.requestCash - trade.cash;
+      recipient.cash += trade.cash - trade.requestCash;
+      proposer.properties = proposer.properties.filter((tileIndex) => !trade.offerProperties.includes(tileIndex));
+      recipient.properties = recipient.properties.filter((tileIndex) => !trade.requestProperties.includes(tileIndex));
+      proposer.properties.push(...trade.requestProperties);
+      recipient.properties.push(...trade.offerProperties);
 
       game.pendingTrade = null;
       game.phase = 'end';
@@ -548,11 +559,11 @@ function applyAction(playerId, action) {
 
 function getBoardCoordinates(index) {
   const positions = [];
-  for (let column = 1; column <= 7; column += 1) positions.push({ row: 1, column });
-  for (let row = 2; row <= 7; row += 1) positions.push({ row, column: 7 });
-  for (let column = 6; column >= 1; column -= 1) positions.push({ row: 7, column });
-  for (let row = 6; row >= 2; row -= 1) positions.push({ row, column: 1 });
-  return positions[index] || { row: 4, column: 4 };
+  for (let column = 1; column <= 11; column += 1) positions.push({ row: 1, column });
+  for (let row = 2; row <= 11; row += 1) positions.push({ row, column: 11 });
+  for (let column = 10; column >= 1; column -= 1) positions.push({ row: 11, column });
+  for (let row = 10; row >= 2; row -= 1) positions.push({ row, column: 1 });
+  return positions[index] || { row: 6, column: 6 };
 }
 
 function createTile(index) {
@@ -656,6 +667,7 @@ function renderTradeControls() {
   const tradeOffer = document.querySelector('#trade-offer');
   const tradeRequest = document.querySelector('#trade-request');
   const tradeCash = document.querySelector('#trade-cash');
+  const tradeRequestCash = document.querySelector('#trade-request-cash');
   const tradeButton = document.querySelector('#trade-button');
   const tradeAccept = document.querySelector('#trade-accept');
   const tradeDecline = document.querySelector('#trade-decline');
@@ -684,12 +696,17 @@ function renderTradeControls() {
     tradeOffer.disabled = true;
     tradeRequest.disabled = true;
     tradeCash.disabled = true;
+    tradeRequestCash.disabled = true;
     tradeButton.hidden = true;
     tradeAccept.hidden = !isRecipient;
     tradeDecline.hidden = !isRecipient;
     tradeCancel.hidden = !isProposer;
+    const offeredNames = (trade.offerProperties || []).map((tileIndex) => tileData[tileIndex].name).join(', ');
+    const requestedNames = (trade.requestProperties || []).map((tileIndex) => tileData[tileIndex].name).join(', ');
+    const offerTerms = [offeredNames, trade.cash ? `+$${trade.cash}` : ''].filter(Boolean).join(' and ') || 'nothing';
+    const requestTerms = [requestedNames, trade.requestCash ? `+$${trade.requestCash}` : ''].filter(Boolean).join(' and ') || 'nothing';
     tradeMessage.textContent = isRecipient
-      ? `${game.players.find((player) => player.id === trade.from)?.name || 'A neighbor'} offered ${trade.cash ? '$' + trade.cash : 'a trade'}. Decide whether to accept.`
+      ? `${game.players.find((player) => player.id === trade.from)?.name || 'A neighbor'} offers ${offerTerms} for ${requestTerms}.`
       : isProposer
         ? `Waiting for ${game.players.find((player) => player.id === trade.to)?.name || 'a neighbor'} to respond.`
         : 'A trade is on the table.';
@@ -701,6 +718,7 @@ function renderTradeControls() {
   tradeOffer.disabled = !isCurrentPlayer;
   tradeRequest.disabled = !isCurrentPlayer;
   tradeCash.disabled = !isCurrentPlayer;
+  tradeRequestCash.disabled = !isCurrentPlayer;
   tradeButton.hidden = !isCurrentPlayer;
   tradeButton.disabled = !isCurrentPlayer;
   tradeAccept.hidden = true;
@@ -721,10 +739,8 @@ function renderTradeControls() {
       tradeTarget.append(option);
     });
 
-    const emptyOffer = document.createElement('option');
-    emptyOffer.value = '';
-    emptyOffer.textContent = 'Pick a property to give';
-    tradeOffer.append(emptyOffer);
+    tradeOffer.multiple = true;
+    tradeOffer.size = 4;
     currentPlayer.properties.forEach((tileIndex) => {
       const option = document.createElement('option');
       option.value = String(tileIndex);
@@ -732,10 +748,8 @@ function renderTradeControls() {
       tradeOffer.append(option);
     });
 
-    const emptyRequest = document.createElement('option');
-    emptyRequest.value = '';
-    emptyRequest.textContent = 'Pick a property to want';
-    tradeRequest.append(emptyRequest);
+    tradeRequest.multiple = true;
+    tradeRequest.size = 4;
     neighbors.forEach((player) => {
       player.properties.forEach((tileIndex) => {
         const option = document.createElement('option');
@@ -745,16 +759,17 @@ function renderTradeControls() {
       });
     });
 
-    const offerValue = tradeOffer.value === '' ? null : Number(tradeOffer.value);
-    const requestValue = tradeRequest.value || '';
+    const offerValues = [...tradeOffer.selectedOptions].map((option) => Number(option.value));
+    const requestValues = [...tradeRequest.selectedOptions].map((option) => option.value);
     const cashValue = Math.max(0, Number(tradeCash.value) || 0);
-    const offerIsValid = offerValue !== null && Number.isInteger(offerValue) && offerValue >= 0 && currentPlayer.properties.includes(offerValue);
-    const requestIsValid = requestValue.includes(':') && neighbors.some((player) => player.id === requestValue.split(':')[0]);
-    tradeButton.disabled = !tradeTarget.value || (!offerIsValid && !requestIsValid && cashValue === 0);
+    const requestCashValue = Math.max(0, Number(tradeRequestCash.value) || 0);
+    const requestMatchesTarget = requestValues.every((value) => value.startsWith(`${tradeTarget.value}:`));
+    tradeButton.disabled = !tradeTarget.value || !requestMatchesTarget || (!offerValues.length && !requestValues.length && cashValue === 0 && requestCashValue === 0);
     tradeCash.value = String(cashValue || 0);
+    tradeRequestCash.value = String(requestCashValue || 0);
     tradeMessage.textContent = tradeButton.disabled
-      ? 'Choose a neighbor and offer at least one property or some cash.'
-      : 'Trade with a neighbor for cash or a property on your turn.';
+      ? 'Choose a neighbor and add property or cash to either side of the deal.'
+      : 'Bundle properties and cash on both sides of the deal.';
   } else {
     tradeMessage.textContent = `Waiting for ${current.name} to make a move.`;
   }
@@ -862,13 +877,14 @@ finishButton.addEventListener('click', () => sendAction({ type: 'END' }));
 skipButton.addEventListener('click', () => sendAction({ type: 'END' }));
 tradeButton.addEventListener('click', () => {
   const targetId = tradeTarget.value;
-  const offerValue = tradeOffer.value === '' ? null : Number(tradeOffer.value);
-  const requestValue = tradeRequest.value || '';
-  const cashValue = Math.max(0, Number(tradeCash.value) || 0);
-  const requestParts = requestValue ? requestValue.split(':') : [];
-  const requestTile = requestParts.length > 1 ? requestParts.join(':') : '';
+  const offerProperties = [...tradeOffer.selectedOptions].map((option) => Number(option.value));
+  const requestProperties = [...tradeRequest.selectedOptions]
+    .filter((option) => option.value.startsWith(`${targetId}:`))
+    .map((option) => Number(option.value.split(':')[1]));
+  const cashValue = Math.floor(Math.max(0, Number(tradeCash.value) || 0));
+  const requestCashValue = Math.floor(Math.max(0, Number(tradeRequestCash.value) || 0));
 
-  if (!targetId || ((offerValue === null || !Number.isInteger(offerValue)) && !requestValue && cashValue === 0)) {
+  if (!targetId || (!offerProperties.length && !requestProperties.length && cashValue === 0 && requestCashValue === 0)) {
     const current = game.players[game.current];
     game.message = `Choose a neighbor and offer something before trading with ${current.name}.`;
     renderGame();
@@ -878,9 +894,10 @@ tradeButton.addEventListener('click', () => {
   sendAction({
     type: 'TRADE_PROPOSE',
     to: targetId,
-    offer: offerValue !== null && Number.isInteger(offerValue) ? offerValue : 0,
-    request: requestTile,
-    cash: cashValue
+    offerProperties,
+    requestProperties,
+    cash: cashValue,
+    requestCash: requestCashValue
   });
 });
 tradeAccept.addEventListener('click', () => sendAction({ type: 'TRADE_ACCEPT' }));

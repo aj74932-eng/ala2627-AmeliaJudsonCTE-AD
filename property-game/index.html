@@ -90,7 +90,7 @@
               </section>
             </div>
           </div>
-          <div class="board-caption"><span>20 STREETS · 1 WINNER</span><span id="board-turn">WAITING FOR PLAYERS</span>
+          <div class="board-caption"><span>40 SPACES · 1 WINNER</span><span id="board-turn">WAITING FOR PLAYERS</span>
           </div>
         </section>
 
@@ -129,16 +129,20 @@
                 <select id="trade-target"></select>
               </label>
               <label class="trade-field">
-                <span>Offer a property</span>
-                <select id="trade-offer"></select>
+                <span>Properties you give</span>
+                <select id="trade-offer" multiple size="4" aria-label="Properties you give"></select>
               </label>
               <label class="trade-field">
-                <span>Request a property</span>
-                <select id="trade-request"></select>
+                <span>Properties you want</span>
+                <select id="trade-request" multiple size="4" aria-label="Properties you want"></select>
               </label>
               <label class="trade-field">
-                <span>Cash</span>
+                <span>Cash you give</span>
                 <input id="trade-cash" type="number" min="0" step="10" value="0">
+              </label>
+              <label class="trade-field">
+                <span>Cash you want</span>
+                <input id="trade-request-cash" type="number" min="0" step="10" value="0">
               </label>
               <div class="trade-actions">
                 <button class="primary-button trade-button" id="trade-button" type="button"><span>Offer
