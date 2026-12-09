@@ -643,6 +643,10 @@ document.addEventListener('keydown', (event) => {
   }
   if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
   if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.repeat) {
+    event.preventDefault();
+    return;
+  }
   if (/^[a-z]$/i.test(event.key) || event.key === 'Enter' || event.key === 'Backspace') {
     handleKey(event.key);
     event.preventDefault();
@@ -660,17 +664,4 @@ setupForm.addEventListener('submit', (event) => {
   localStorage.setItem('word-rush-name', name);
   if (joinRoomId) joinRoom(name);
   else createRoom(name);
-});
-
-document.addEventListener('keydown', (event) => {
-  if (gameScreen.hidden || playArea.hidden || document.activeElement === nameInput) return;
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    handleKey('ENTER');
-  } else if (event.key === 'Backspace') {
-    event.preventDefault();
-    handleKey('BACKSPACE');
-  } else if (/^[a-z]$/i.test(event.key)) {
-    handleKey(event.key);
-  }
 });
