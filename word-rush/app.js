@@ -15,225 +15,285 @@ const ANSWERS = [
   'visit', 'voice', 'watch', 'water', 'weary', 'whale', 'wheat', 'wheel',
   'world', 'write', 'youth', 'zebra'
 ];
-const EXTRA_GUESSES = [
-  'about', 'above', 'actor', 'acute', 'admit', 'adopt', 'after', 'again',
-  'agent', 'agree', 'ahead', 'alarm', 'album', 'alert', 'alien', 'alike',
-  'alive', 'allow', 'alone', 'along', 'alter', 'among', 'angel', 'anger',
-  'angle', 'angry', 'apart', 'arena', 'argue', 'arise', 'armor', 'array',
-  'aside', 'asset', 'avoid', 'award', 'aware', 'badly', 'baker', 'basis',
-  'began', 'being', 'below', 'bench', 'birth', 'black', 'blame', 'blank',
-  'blast', 'blind', 'block', 'blood', 'board', 'bonus', 'boost', 'bound',
-  'brain', 'brand', 'break', 'bring', 'broad', 'brown', 'buyer', 'cabin',
-  'cable', 'camel', 'canal', 'carry', 'catch', 'cause', 'chain', 'cheap',
-  'check', 'chief', 'child', 'claim', 'class', 'clear', 'climb', 'close',
-  'coach', 'coast', 'color', 'could', 'count', 'court', 'cover', 'craft',
-  'crash', 'crazy', 'cream', 'crime', 'cross', 'crowd', 'crown', 'curve',
-  'cycle', 'daily', 'debut', 'delay', 'depth', 'doing', 'doubt', 'dozen',
-  'early', 'entry', 'equal', 'error', 'event', 'every', 'exact', 'exist',
-  'extra', 'faith', 'false', 'fault', 'field', 'fifth', 'fifty', 'fight',
-  'final', 'first', 'fixed', 'floor', 'fluid', 'force', 'forum', 'found',
-  'frame', 'front', 'funny', 'giant', 'given', 'glass', 'going', 'great',
-  'group', 'guard', 'guess', 'guide', 'guest', 'human', 'ideal', 'image',
-  'index', 'inner', 'input', 'issue', 'joint', 'judge', 'known', 'label',
-  'large', 'later', 'learn', 'least', 'leave', 'level', 'local', 'logic',
-  'lower', 'major', 'maker', 'march', 'maybe', 'mayor', 'means', 'media',
-  'mercy', 'might', 'minor', 'model', 'month', 'moral', 'motor', 'mount',
-  'mouth', 'moved', 'movie', 'never', 'newly', 'noise', 'north', 'noted',
-  'novel', 'nurse', 'offer', 'often', 'order', 'other', 'owner', 'panel',
-  'paper', 'party', 'peace', 'phase', 'phone', 'photo', 'piece', 'pilot',
-  'pitch', 'place', 'plain', 'plane', 'plate', 'plaza', 'plenty', 'power',
-  'press', 'price', 'pride', 'prime', 'print', 'prior', 'prize', 'proof',
-  'proud', 'prove', 'punch', 'pupil', 'purse', 'pushy', 'putty', 'ready',
-  'refer', 'reply', 'rival', 'rough', 'route', 'rural', 'scale', 'scene',
-  'scope', 'sense', 'serve', 'seven', 'shape', 'share', 'sharp', 'sheet',
-  'shelf', 'shell', 'shift', 'short', 'since', 'skill', 'sleep', 'slice',
-  'slide', 'small', 'smart', 'solid', 'solve', 'sorry', 'sound', 'south',
-  'spare', 'speak', 'speed', 'spend', 'split', 'staff', 'start', 'state',
-  'still', 'stock', 'study', 'stuff', 'style', 'taken', 'taste', 'thank',
-  'their', 'there', 'these', 'thing', 'think', 'those', 'three', 'throw',
-  'tight', 'title', 'topic', 'total', 'touch', 'tough', 'tower', 'track',
-  'trial', 'truly', 'twice', 'uncle', 'union', 'until', 'upper', 'upset',
-  'urban', 'usage', 'usual', 'visit', 'vital', 'waste', 'where', 'which',
-  'while', 'white', 'whole', 'whose', 'woman', 'women', 'worry', 'worth',
-  'would', 'wrong', 'young'
-];
-const VALID_GUESSES = new Set([...ANSWERS, ...EXTRA_GUESSES]);
 const KEY_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const PLAYER_COLORS = ['#ff8066', '#7bd6c4', '#d7ad50', '#a795ed'];
+const joinRoomId = new URLSearchParams(location.search).get('join');
+const playerTokenKey = joinRoomId ? `word-rush-player-${joinRoomId}` : null;
 
 const setupScreen = document.querySelector('#setup-screen');
 const gameScreen = document.querySelector('#game-screen');
 const setupForm = document.querySelector('#setup-form');
-const playerFields = document.querySelector('#player-fields');
-const scoreboard = document.querySelector('#scoreboard');
+const nameInput = document.querySelector('#player-name');
+const setupMessage = document.querySelector('#setup-message');
+const lobby = document.querySelector('#lobby');
+const inviteLink = document.querySelector('#invite-link');
+const lobbyPlayers = document.querySelector('#lobby-players');
+const lobbyHint = document.querySelector('#lobby-hint');
+const startButton = document.querySelector('#start-game');
+const playArea = document.querySelector('#play-area');
 const board = document.querySelector('#board');
 const keyboard = document.querySelector('#keyboard');
-const handoffScreen = document.querySelector('#handoff-screen');
-const playArea = document.querySelector('#play-area');
+const scoreboard = document.querySelector('#scoreboard');
 const roundResult = document.querySelector('#round-result');
 const message = document.querySelector('#game-message');
+const nextRoundButton = document.querySelector('#next-round');
 const toast = document.querySelector('#toast');
 
-let playerCount = 3;
-let players = [];
-let currentPlayerIndex = 0;
-let roundNumber = 1;
+let peer = null;
+let hostPeerId = null;
+let hostConnection = null;
+let localPlayerId = null;
+let game = null;
 let answer = '';
-let guesses = [];
-let currentGuess = '';
-let turnFinished = false;
 let previousAnswer = '';
+let myGuesses = [];
+let currentGuess = '';
+let connections = new Map();
+let peerPlayers = new Map();
 let toastTimer;
+let firstSolverId = null;
 
-function renderPlayerFields() {
-  playerFields.replaceChildren();
-  for (let index = 0; index < playerCount; index += 1) {
-    const label = document.createElement('label');
-    label.className = 'player-field';
-    label.innerHTML = `<span>PLAYER ${index + 1}</span><input name="player${index + 1}" maxlength="16" autocomplete="off" placeholder="Enter a name" required>`;
-    playerFields.append(label);
-  }
+if (joinRoomId) {
+  document.querySelector('#setup-mode').textContent = 'JOIN A ROOM';
+  document.querySelector('#primary-label').textContent = 'Join the room';
+  setupMessage.textContent = 'Enter your name to join your friend’s room.';
 }
-
-document.querySelectorAll('.count-button').forEach((button) => {
-  button.addEventListener('click', () => {
-    playerCount = Number(button.dataset.count);
-    document.querySelectorAll('.count-button').forEach((item) => {
-      const selected = item === button;
-      item.classList.toggle('selected', selected);
-      item.setAttribute('aria-pressed', String(selected));
-    });
-    renderPlayerFields();
-  });
-});
-
-function chooseAnswer() {
-  const choices = ANSWERS.filter((word) => word !== previousAnswer);
-  answer = choices[Math.floor(Math.random() * choices.length)];
-  previousAnswer = answer;
-}
-
-function renderScoreboard() {
-  scoreboard.replaceChildren();
-  players.forEach((player, index) => {
-    const card = document.createElement('div');
-    card.className = `score-card${index === currentPlayerIndex && !roundResult.hidden ? ' current' : ''}`;
-    card.innerHTML = `<div class="score-name">${escapeHtml(player.name)}</div><div class="score-points">${player.score} <small>PTS</small></div>`;
-    scoreboard.append(card);
-  });
-}
+nameInput.value = localStorage.getItem('word-rush-name') || '';
 
 function escapeHtml(text) {
-  return text.replace(/[&<>"']/g, (character) => ({
+  return String(text).replace(/[&<>"']/g, (character) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[character]);
 }
 
-function startRound() {
-  chooseAnswer();
-  currentPlayerIndex = 0;
-  players.forEach((player) => { player.roundPoints = 0; player.roundGuesses = null; });
-  roundResult.hidden = true;
-  playArea.hidden = false;
-  handoffScreen.hidden = true;
-  document.querySelector('#round-label').textContent = `ROUND ${String(roundNumber).padStart(2, '0')}`;
-  startTurn();
+function showToast(text) {
+  toast.textContent = text;
+  toast.classList.add('show');
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2600);
 }
 
-function startTurn() {
-  guesses = [];
-  currentGuess = '';
-  turnFinished = false;
-  handoffScreen.hidden = true;
-  playArea.hidden = false;
-  document.querySelector('#turn-banner').hidden = false;
-  document.querySelector('#turn-avatar').textContent = players[currentPlayerIndex].name.slice(0, 1).toUpperCase();
-  document.querySelector('#turn-avatar').style.background = PLAYER_COLORS[currentPlayerIndex];
-  document.querySelector('#current-player').textContent = players[currentPlayerIndex].name;
-  document.querySelector('#guess-count').textContent = '6 guesses';
-  document.querySelector('#game-message').textContent = 'Type a five-letter word and press Enter.';
-  document.querySelector('#game-message').classList.remove('error');
-  renderScoreboard();
-  renderBoard();
-  renderKeyboard();
+function makePeer() {
+  if (!window.Peer) {
+    setupMessage.textContent = 'The room service did not load. Check your connection and reload the page.';
+    return null;
+  }
+  const instance = new window.Peer();
+  instance.on('error', (error) => {
+    setupMessage.textContent = error.type === 'peer-unavailable'
+      ? 'That room isn’t online. Ask the host to reopen their game tab.'
+      : 'Could not connect to the room service. Check your connection and try again.';
+    setupForm.querySelector('button').disabled = false;
+  });
+  instance.on('disconnected', () => {
+    if (instance.open) instance.reconnect();
+  });
+  return instance;
 }
 
-function renderBoard() {
-  board.replaceChildren();
-  for (let row = 0; row < 6; row += 1) {
-    const rowElement = document.createElement('div');
-    rowElement.className = 'tile-row';
-    rowElement.setAttribute('role', 'row');
-    for (let column = 0; column < 5; column += 1) {
-      const tile = document.createElement('div');
-      tile.className = 'tile';
-      tile.setAttribute('role', 'gridcell');
-      if (guesses[row]) {
-        tile.textContent = guesses[row].word[column];
-        tile.classList.add(guesses[row].result[column]);
-      } else if (row === guesses.length && currentGuess[column]) {
-        tile.textContent = currentGuess[column];
-        tile.classList.add('filled');
-      }
-      rowElement.append(tile);
-    }
-    board.append(rowElement);
+function makePublicGame() {
+  return {
+    hostId: game.hostId,
+    started: game.started,
+    round: game.round,
+    roundFinished: game.roundFinished,
+    answer: game.roundFinished ? answer : '',
+    players: game.players.map((player) => ({
+      id: player.id,
+      name: player.name,
+      score: player.score,
+      roundPoints: player.roundPoints,
+      attempts: player.guesses.length,
+      solved: player.solved,
+      done: player.done,
+      connected: player.connected
+    }))
+  };
+}
+
+function broadcastGame() {
+  const state = { type: 'STATE', game: makePublicGame() };
+  for (const [peerId, connection] of connections) {
+    if (!connection.open) continue;
+    connection.send(state);
+    const playerId = peerPlayers.get(peerId);
+    const player = game.players.find((item) => item.id === playerId);
+    if (player) connection.send({ type: 'PRIVATE', guesses: player.guesses, done: player.done });
   }
 }
 
-function renderKeyboard() {
-  keyboard.replaceChildren();
-  KEY_ROWS.forEach((letters, rowIndex) => {
-    const row = document.createElement('div');
-    row.className = 'key-row';
-    if (rowIndex === 2) {
-      row.append(makeKey('ENTER', 'wide'));
-    }
-    for (const letter of letters) {
-      const key = makeKey(letter);
-      const status = bestKeyStatus(letter);
-      if (status) key.classList.add(status);
-      row.append(key);
-    }
-    if (rowIndex === 2) {
-      row.append(makeKey('⌫', 'wide'));
-    }
-    keyboard.append(row);
+function publishGame() {
+  renderGame();
+  broadcastGame();
+}
+
+function createRoom(name) {
+  peer = makePeer();
+  if (!peer) return;
+  setupForm.querySelector('button').disabled = true;
+  setupMessage.textContent = 'Opening your room…';
+  peer.on('open', (id) => {
+    hostPeerId = id;
+    localPlayerId = 'player-1';
+    game = {
+      hostId: localPlayerId,
+      started: false,
+      round: 0,
+      roundFinished: false,
+      players: [makePlayer(localPlayerId, name, 0)]
+    };
+    const invite = new URL(location.href);
+    invite.search = '';
+    invite.hash = '';
+    invite.searchParams.set('join', id);
+    inviteLink.value = invite.href;
+    enterGame();
+    renderGame();
+  });
+  peer.on('connection', (connection) => {
+    connection.on('data', (data) => handleHostMessage(connection, data));
+    connection.on('close', () => handleDisconnect(connection.peer));
+    connection.on('error', () => handleDisconnect(connection.peer));
   });
 }
 
-function makeKey(value, extraClass = '') {
-  const button = document.createElement('button');
-  button.className = `key ${extraClass}`.trim();
-  button.type = 'button';
-  button.textContent = value;
-  button.setAttribute('aria-label', value === '⌫' ? 'Delete letter' : value);
-  button.addEventListener('click', () => handleKey(value));
-  return button;
+function makePlayer(id, name, index) {
+  return {
+    id,
+    name,
+    score: 0,
+    roundPoints: 0,
+    guesses: [],
+    solved: false,
+    done: false,
+    connected: true,
+    color: PLAYER_COLORS[index],
+    token: ''
+  };
 }
 
-function bestKeyStatus(letter) {
-  for (let index = guesses.length - 1; index >= 0; index -= 1) {
-    const position = guesses[index].word.indexOf(letter);
-    if (position === -1) continue;
-    if (guesses[index].result[position] === 'correct') return 'correct';
-    if (guesses[index].result[position] === 'present') return 'present';
-    return 'absent';
+function handleHostMessage(connection, data) {
+  if (!data || typeof data !== 'object') return;
+  if (data.type === 'JOIN') {
+    let player = game.players.find((item) => item.token && item.token === data.token);
+    if (!player) {
+      if (game.started || game.players.length >= 4) {
+        connection.send({ type: 'ERROR', message: game.started ? 'This round has already started.' : 'This room already has four players.' });
+        connection.close();
+        return;
+      }
+      const cleanName = String(data.name || '').trim().slice(0, 16);
+      if (!cleanName || game.players.some((item) => item.name.toLocaleLowerCase() === cleanName.toLocaleLowerCase())) {
+        connection.send({ type: 'ERROR', message: cleanName ? 'That name is already in this room.' : 'Enter a name before joining.' });
+        connection.close();
+        return;
+      }
+      player = makePlayer(`player-${game.players.length + 1}`, cleanName, game.players.length);
+      player.token = String(data.token || '');
+      game.players.push(player);
+    }
+    player.connected = true;
+    connections.set(connection.peer, connection);
+    peerPlayers.set(connection.peer, player.id);
+    connection.send({ type: 'WELCOME', playerId: player.id, game: makePublicGame(), guesses: player.guesses, done: player.done });
+    publishGame();
+    return;
   }
-  return '';
+  if (data.type === 'GUESS') {
+    const playerId = peerPlayers.get(connection.peer);
+    const player = game.players.find((item) => item.id === playerId);
+    if (player) acceptGuess(player, data.word);
+  }
 }
 
-function handleKey(key) {
-  if (turnFinished || !handoffScreen.hidden || !roundResult.hidden) return;
-  if (key === 'ENTER') {
-    submitGuess();
-  } else if (key === '⌫' || key === 'BACKSPACE') {
-    currentGuess = currentGuess.slice(0, -1);
-    renderBoard();
-  } else if (/^[a-z]$/i.test(key) && currentGuess.length < 5) {
-    currentGuess += key.toLowerCase();
-    renderBoard();
+function handleDisconnect(peerId) {
+  const playerId = peerPlayers.get(peerId);
+  connections.delete(peerId);
+  peerPlayers.delete(peerId);
+  const player = game?.players.find((item) => item.id === playerId);
+  if (!player) return;
+  player.connected = false;
+  if (game.started && !player.done) {
+    player.done = true;
+    player.roundPoints = 0;
   }
+  if (game.started) finishRoundIfReady();
+  publishGame();
+}
+
+function joinRoom(name) {
+  peer = makePeer();
+  if (!peer) return;
+  setupForm.querySelector('button').disabled = true;
+  setupMessage.textContent = 'Connecting to your friend’s room…';
+  const token = localStorage.getItem(playerTokenKey) || crypto.randomUUID();
+  localStorage.setItem(playerTokenKey, token);
+  peer.on('open', () => {
+    hostPeerId = joinRoomId;
+    hostConnection = peer.connect(joinRoomId, { reliable: true });
+    hostConnection.on('open', () => {
+      hostConnection.send({ type: 'JOIN', name, token });
+    });
+    hostConnection.on('data', (data) => {
+      if (data.type === 'ERROR') {
+        setupMessage.textContent = data.message;
+        setupForm.querySelector('button').disabled = false;
+        hostConnection.close();
+      } else if (data.type === 'WELCOME') {
+        localPlayerId = data.playerId;
+        game = data.game;
+        myGuesses = data.guesses || [];
+        enterGame();
+        renderGame();
+      } else if (data.type === 'STATE') {
+        game = data.game;
+        renderGame();
+      } else if (data.type === 'PRIVATE') {
+        myGuesses = data.guesses || [];
+        renderGame();
+      }
+    });
+    hostConnection.on('close', () => {
+      setupMessage.textContent = 'The room host disconnected. Ask them to reopen the game.';
+      if (game) showToast('The room host disconnected.');
+    });
+  });
+}
+
+function enterGame() {
+  setupScreen.hidden = true;
+  gameScreen.hidden = false;
+  gameScreen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function isHost() {
+  return localPlayerId === game?.hostId;
+}
+
+function sendHostAction(type) {
+  if (!isHost()) return;
+  if (type === 'START' && !game.started) startRound();
+  if (type === 'NEXT' && game.roundFinished) startRound();
+}
+
+function startRound() {
+  if (!game || game.players.length < 3 || game.players.some((player) => !player.connected)) return;
+  const choices = ANSWERS.filter((word) => word !== previousAnswer);
+  answer = choices[Math.floor(Math.random() * choices.length)];
+  previousAnswer = answer;
+  firstSolverId = null;
+  game.round += 1;
+  game.started = true;
+  game.roundFinished = false;
+  game.players.forEach((player) => {
+    player.guesses = [];
+    player.solved = false;
+    player.done = false;
+    player.roundPoints = 0;
+  });
+  myGuesses = [];
+  currentGuess = '';
+  publishGame();
 }
 
 function evaluateGuess(word) {
@@ -256,35 +316,185 @@ function evaluateGuess(word) {
   return result;
 }
 
-function submitGuess() {
-  if (currentGuess.length !== 5) {
-    showMessage('That needs five letters.');
-    return;
+function acceptGuess(player, word) {
+  if (!game.started || game.roundFinished || player.done || typeof word !== 'string' || !/^[a-z]{5}$/.test(word)) return;
+  const result = evaluateGuess(word);
+  player.guesses.push({ word, result });
+  if (word === answer) {
+    player.solved = true;
+    player.done = true;
+    if (!firstSolverId) firstSolverId = player.id;
+    player.roundPoints = 7 - player.guesses.length + (player.id === firstSolverId ? 2 : 0);
+  } else if (player.guesses.length === 6) {
+    player.done = true;
   }
-  if (!VALID_GUESSES.has(currentGuess)) {
-    showMessage('That word isn’t in my word list. Try another.');
-    return;
-  }
-  const result = evaluateGuess(currentGuess);
-  guesses.push({ word: currentGuess, result });
-  const solved = currentGuess === answer;
-  currentGuess = '';
+  myGuesses = player.id === localPlayerId ? player.guesses : myGuesses;
+  finishRoundIfReady();
+  publishGame();
+}
+
+function finishRoundIfReady() {
+  if (!game?.started || game.roundFinished || !game.players.every((player) => player.done)) return;
+  game.roundFinished = true;
+  game.players.forEach((player) => { player.score += player.roundPoints; });
+  publishGame();
+}
+
+function renderLobby() {
+  lobby.hidden = game.started;
+  document.querySelector('.game-topline').hidden = !game.started;
+  document.querySelector('#turn-banner').hidden = !game.started;
+  playArea.hidden = !game.started || game.roundFinished || !getLocalPlayer()?.connected || getLocalPlayer()?.done;
+  roundResult.hidden = !game.roundFinished;
+  startButton.hidden = !isHost();
+  startButton.disabled = game.players.length < 3 || game.players.some((player) => !player.connected);
+  lobbyHint.textContent = isHost()
+    ? game.players.length < 3 ? `Invite ${3 - game.players.length} more ${3 - game.players.length === 1 ? 'player' : 'players'} to start.`
+      : game.players.some((player) => !player.connected) ? 'Everyone needs to be connected before you start.'
+        : 'Everyone is ready. Start the showdown!'
+    : 'Waiting for the host to start the showdown.';
+  document.querySelector('#room-status').textContent = 'ROOM OPEN';
+  lobbyPlayers.replaceChildren();
+  game.players.forEach((player) => {
+    const item = document.createElement('div');
+    item.className = 'lobby-player';
+    item.innerHTML = `<span class="player-status${player.connected ? ' online' : ''}"></span><span>${escapeHtml(player.name)}${player.id === localPlayerId ? ' (you)' : ''}</span><small>${player.connected ? 'READY' : 'OFFLINE'}</small>`;
+    lobbyPlayers.append(item);
+  });
+}
+
+function getLocalPlayer() {
+  return game?.players.find((player) => player.id === localPlayerId);
+}
+
+function renderGame() {
+  if (!game) return;
+  renderLobby();
+  renderScoreboard();
+  document.querySelector('#round-label').textContent = `ROUND ${String(game.round).padStart(2, '0')}`;
+  document.querySelector('#room-code').textContent = isHost() ? 'HOST' : 'CONNECTED';
+  const localPlayer = getLocalPlayer();
+  document.querySelector('#current-player').textContent = localPlayer?.name || '';
+  document.querySelector('#turn-avatar').textContent = localPlayer?.name.slice(0, 1).toUpperCase() || '?';
+  document.querySelector('#turn-avatar').style.background = localPlayer?.color || PLAYER_COLORS[0];
+  document.querySelector('#guess-count').textContent = `${Math.max(0, 6 - myGuesses.length)} guesses left`;
   renderBoard();
   renderKeyboard();
-  document.querySelector('#guess-count').textContent = `${6 - guesses.length} ${6 - guesses.length === 1 ? 'guess' : 'guesses'} left`;
-  if (solved) {
-    const points = 7 - guesses.length;
-    players[currentPlayerIndex].roundPoints = points;
-    players[currentPlayerIndex].roundGuesses = guesses.length;
-    showMessage(`Nailed it in ${guesses.length}! +${points} ${points === 1 ? 'point' : 'points'}.`);
-    finishTurn();
-  } else if (guesses.length === 6) {
-    players[currentPlayerIndex].roundPoints = 0;
-    players[currentPlayerIndex].roundGuesses = null;
-    showMessage(`No more guesses — the word was ${answer.toUpperCase()}.`);
-    finishTurn();
+  if (game.roundFinished) renderRoundResult();
+  else if (game.started && localPlayer?.done) {
+    document.querySelector('#turn-banner').hidden = false;
+    playArea.hidden = true;
+    message.textContent = localPlayer.solved
+      ? `You got it in ${myGuesses.length}! Waiting for the others…`
+      : `No guesses left. The answer will be revealed when everyone’s done.`;
+  } else if (game.started) {
+    document.querySelector('#turn-banner').hidden = false;
+    showMessage('Type a five-letter word and press Enter.');
+  }
+}
+
+function renderScoreboard() {
+  scoreboard.replaceChildren();
+  game.players.forEach((player) => {
+    const card = document.createElement('div');
+    card.className = `score-card${player.id === localPlayerId ? ' current' : ''}`;
+    const status = !game.started ? (player.connected ? 'READY' : 'OFFLINE')
+      : game.roundFinished ? `${player.roundPoints} THIS ROUND`
+        : player.solved ? 'SOLVED' : player.done ? 'DONE' : `${player.attempts}/6`;
+    card.innerHTML = `<div class="score-name">${escapeHtml(player.name)}</div><div class="score-points">${player.score} <small>PTS</small></div><div class="score-name">${status}</div>`;
+    scoreboard.append(card);
+  });
+  scoreboard.hidden = !game.started;
+}
+
+function renderBoard() {
+  board.replaceChildren();
+  for (let row = 0; row < 6; row += 1) {
+    const rowElement = document.createElement('div');
+    rowElement.className = 'tile-row';
+    rowElement.setAttribute('role', 'row');
+    for (let column = 0; column < 5; column += 1) {
+      const tile = document.createElement('div');
+      tile.className = 'tile';
+      tile.setAttribute('role', 'gridcell');
+      if (myGuesses[row]) {
+        tile.textContent = myGuesses[row].word[column];
+        tile.classList.add(myGuesses[row].result[column]);
+      } else if (row === myGuesses.length && currentGuess[column]) {
+        tile.textContent = currentGuess[column];
+        tile.classList.add('filled');
+      }
+      rowElement.append(tile);
+    }
+    board.append(rowElement);
+  }
+}
+
+function renderKeyboard() {
+  keyboard.replaceChildren();
+  KEY_ROWS.forEach((letters, rowIndex) => {
+    const row = document.createElement('div');
+    row.className = 'key-row';
+    if (rowIndex === 2) row.append(makeKey('ENTER', 'wide'));
+    for (const letter of letters) {
+      const key = makeKey(letter);
+      const status = bestKeyStatus(letter);
+      if (status) key.classList.add(status);
+      row.append(key);
+    }
+    if (rowIndex === 2) row.append(makeKey('⌫', 'wide'));
+    keyboard.append(row);
+  });
+}
+
+function makeKey(value, extraClass = '') {
+  const button = document.createElement('button');
+  button.className = `key ${extraClass}`.trim();
+  button.type = 'button';
+  button.textContent = value;
+  button.setAttribute('aria-label', value === '⌫' ? 'Delete letter' : value);
+  button.disabled = !playArea.hidden && getLocalPlayer()?.done;
+  button.addEventListener('click', () => handleKey(value));
+  return button;
+}
+
+function bestKeyStatus(letter) {
+  for (let index = myGuesses.length - 1; index >= 0; index -= 1) {
+    const position = myGuesses[index].word.indexOf(letter);
+    if (position === -1) continue;
+    if (myGuesses[index].result[position] === 'correct') return 'correct';
+    if (myGuesses[index].result[position] === 'present') return 'present';
+    return 'absent';
+  }
+  return '';
+}
+
+function handleKey(key) {
+  if (!game?.started || game.roundFinished || getLocalPlayer()?.done) return;
+  if (key === 'ENTER') {
+    if (currentGuess.length !== 5) {
+      showMessage('That needs five letters.', true);
+      return;
+    }
+    submitGuess();
+  } else if (key === '⌫' || key === 'BACKSPACE') {
+    currentGuess = currentGuess.slice(0, -1);
+    renderBoard();
+  } else if (/^[a-z]$/i.test(key) && currentGuess.length < 5) {
+    currentGuess += key.toLowerCase();
+    renderBoard();
+  }
+}
+
+function submitGuess() {
+  const word = currentGuess;
+  currentGuess = '';
+  if (isHost()) {
+    acceptGuess(getLocalPlayer(), word);
+  } else if (hostConnection?.open) {
+    hostConnection.send({ type: 'GUESS', word });
   } else {
-    showMessage('Good guess. Keep going!');
+    showMessage('Connection lost. Ask the host to reopen the room.', true);
   }
 }
 
@@ -293,90 +503,59 @@ function showMessage(text, isError = false) {
   message.classList.toggle('error', isError);
 }
 
-function finishTurn() {
-  turnFinished = true;
-  window.setTimeout(() => {
-    currentPlayerIndex += 1;
-    if (currentPlayerIndex === players.length) {
-      finishRound();
-      return;
-    }
-    renderScoreboard();
-    playArea.hidden = true;
-    handoffScreen.hidden = false;
-    document.querySelector('#turn-banner').hidden = true;
-    document.querySelector('#handoff-title').textContent = `${players[currentPlayerIndex].name}, you’re up next.`;
-  }, 750);
-}
-
-function finishRound() {
-  players.forEach((player) => { player.score += player.roundPoints; });
+function renderRoundResult() {
   playArea.hidden = true;
-  handoffScreen.hidden = true;
   document.querySelector('#turn-banner').hidden = true;
   roundResult.hidden = false;
-  const highScore = Math.max(...players.map((player) => player.roundPoints));
-  const winners = players.filter((player) => player.roundPoints === highScore && highScore > 0);
+  const highScore = Math.max(...game.players.map((player) => player.roundPoints));
+  const winners = game.players.filter((player) => player.roundPoints === highScore && highScore > 0);
   document.querySelector('#result-title').textContent = highScore === 0
     ? 'The word wins this round!'
     : winners.length === 1 ? `${winners[0].name} takes the round!` : 'It’s a tie!';
-  document.querySelector('#result-copy').textContent = `The word was ${answer.toUpperCase()}. Points are added to the season score.`;
+  document.querySelector('#result-copy').textContent = `The word was ${game.answer.toUpperCase()}. Points are added to the season score.`;
   const results = document.querySelector('#round-scores');
   results.replaceChildren();
-  [...players].sort((a, b) => b.roundPoints - a.roundPoints).forEach((player) => {
+  [...game.players].sort((a, b) => b.roundPoints - a.roundPoints).forEach((player) => {
     const row = document.createElement('div');
     row.className = 'round-score-row';
-    const result = player.roundGuesses ? `Solved in ${player.roundGuesses}` : 'Didn’t solve';
+    const result = player.solved ? `Solved in ${player.attempts}` : 'Didn’t solve';
     row.innerHTML = `<span>${escapeHtml(player.name)} <span class="score-name">· ${result}</span></span><strong>+${player.roundPoints} PTS</strong>`;
     results.append(row);
   });
-  document.querySelector('#next-round').textContent = `Play round ${roundNumber + 1} →`;
-  renderScoreboard();
+  nextRoundButton.hidden = !isHost();
+  nextRoundButton.textContent = `Play round ${game.round + 1} →`;
 }
 
-document.querySelector('#scoreboard-toggle').addEventListener('click', () => {
-  const isHidden = scoreboard.hidden;
-  scoreboard.hidden = !isHidden;
-  document.querySelector('#scoreboard-toggle').innerHTML = isHidden
-    ? 'Hide scores <span aria-hidden="true">↗</span>'
-    : 'View scores <span aria-hidden="true">↗</span>';
+document.querySelector('#copy-link').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(inviteLink.value);
+    document.querySelector('#copy-link').textContent = 'Copied!';
+    window.setTimeout(() => { document.querySelector('#copy-link').textContent = 'Copy link'; }, 1400);
+  } catch {
+    inviteLink.select();
+    document.execCommand('copy');
+    showToast('Invite link copied.');
+  }
 });
 
-document.querySelector('#take-turn').addEventListener('click', startTurn);
-document.querySelector('#next-round').addEventListener('click', () => {
-  roundNumber += 1;
-  startRound();
-  gameScreen.scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
+startButton.addEventListener('click', () => sendHostAction('START'));
+nextRoundButton.addEventListener('click', () => sendHostAction('NEXT'));
 
 setupForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  const names = [...playerFields.querySelectorAll('input')].map((input) => input.value.trim());
-  if (names.some((name) => !name)) {
-    showToast('Add a name for every player to get started.');
+  const name = nameInput.value.trim().slice(0, 16);
+  if (!name) {
+    setupMessage.textContent = 'Add your name before joining the room.';
+    nameInput.focus();
     return;
   }
-  if (new Set(names.map((name) => name.toLocaleLowerCase())).size !== names.length) {
-    showToast('Give everyone a different name.');
-    return;
-  }
-  players = names.map((name) => ({ name, score: 0, roundPoints: 0, roundGuesses: null }));
-  roundNumber = 1;
-  setupScreen.hidden = true;
-  gameScreen.hidden = false;
-  startRound();
-  gameScreen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  localStorage.setItem('word-rush-name', name);
+  if (joinRoomId) joinRoom(name);
+  else createRoom(name);
 });
 
-function showToast(text) {
-  toast.textContent = text;
-  toast.classList.add('show');
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2200);
-}
-
 document.addEventListener('keydown', (event) => {
-  if (gameScreen.hidden || !handoffScreen.hidden || !roundResult.hidden) return;
+  if (gameScreen.hidden || playArea.hidden || document.activeElement === nameInput) return;
   if (event.key === 'Enter') {
     event.preventDefault();
     handleKey('ENTER');
@@ -387,5 +566,3 @@ document.addEventListener('keydown', (event) => {
     handleKey(event.key);
   }
 });
-
-renderPlayerFields();

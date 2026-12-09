@@ -134,3 +134,25 @@ button { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.setup-message { margin: 11px 0 0; color: var(--muted); font-size: .68rem; text-align: center; }
+.lobby-copy { margin: 14px 0 12px; color: var(--muted); font-size: .77rem; }
+.share-row { display: flex; gap: 8px; margin-bottom: 19px; }
+.share-row input { min-width: 0; flex: 1; padding: 10px 11px; border: 1px solid var(--line); border-radius: 9px; outline: none; background: rgba(17, 17, 19, .7); color: var(--ink); font: .67rem 'DM Mono', monospace; }
+.copy-button { padding: 0 13px; border: 1px solid rgba(255, 128, 102, .45); border-radius: 9px; background: rgba(255, 128, 102, .1); color: var(--coral); cursor: pointer; font-size: .7rem; font-weight: 700; }
+.copy-button:hover { background: rgba(255, 128, 102, .19); }
+.lobby-players { display: grid; gap: 7px; margin-bottom: 17px; }
+.lobby-player { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: .76rem; }
+.lobby-player small { margin-left: auto; color: var(--faint); font: .55rem 'DM Mono', monospace; }
+.player-status { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+.player-status.online { background: var(--mint); box-shadow: 0 0 10px rgba(123, 214, 196, .45); }
+.start-button:disabled { cursor: not-allowed; filter: grayscale(.7); opacity: .56; transform: none; }
+.score-card { display: grid; gap: 2px; }
+.score-card .score-points { margin: 0; }
+.score-card .score-name:last-child { color: var(--faint); font: .5rem 'DM Mono', monospace; letter-spacing: .04em; }
+.key:disabled { cursor: not-allowed; opacity: .5; }
+
+@media (max-width: 480px) {
+  .share-row input { font-size: .58rem; }
+  .copy-button { padding: 0 10px; }
+}
