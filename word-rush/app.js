@@ -15,6 +15,10 @@ const ANSWERS = [
   'visit', 'voice', 'watch', 'water', 'weary', 'whale', 'wheat', 'wheel',
   'world', 'write', 'youth', 'zebra'
 ];
+const VALID_GUESSES = new Set([
+  ...ANSWERS,
+  'about','above','actor','acute','admit','adopt','adult','after','again','agent','agree','ahead','alarm','album','alert','alien','alive','allow','alone','along','alter','amber','among','angel','anger','angle','angry','apart','apple','arena','argue','arise','armor','arose','array','aside','asset','audio','avoid','award','aware','badly','baker','basis','batch','beach','beard','beast','began','begin','below','bench','birth','black','blade','blame','blank','blast','blend','blind','block','blood','blown','board','bonus','boost','bound','brain','brake','brand','brave','bread','break','brick','bride','brief','bring','broad','broke','brown','brush','build','built','buyer','cabin','cable','camel','canal','candy','carry','catch','cause','chain','chair','chalk','champ','charm','chart','chase','cheap','check','cheer','chess','chest','chief','child','chill','china','claim','class','clean','clear','climb','clock','close','cloth','cloud','coach','coast','color','could','count','court','cover','craft','crash','cream','crime','crisp','cross','crowd','crown','curve','cycle','daily','dance','dated','dealer','death','debut','delay','depth','dirty','doing','doubt','dozen','draft','drama','dream','dress','drink','drive','drove','eager','early','earth','eight','elite','empty','enemy','enjoy','enter','entry','equal','error','essay','event','every','exact','exist','extra','faith','false','fancy','fault','feast','field','fifth','fifty','fight','final','first','fixed','flame','flash','fleet','floor','flour','fluid','focus','force','forum','found','frame','fresh','front','fruit','funny','giant','given','glass','globe','glory','going','golden','grace','grade','grain','grand','grant','grass','great','green','grief','gross','group','grown','guard','guess','guide','guest','happy','harsh','heard','heart','heavy','honey','horse','hotel','house','human','ideal','image','imply','index','inner','input','issue','jelly','joint','judge','juice','known','label','large','laser','later','laugh','layer','learn','least','leave','legal','level','light','limit','local','logic','loose','lower','lucky','lunar','lunch','magic','major','maker','march','match','maybe','mayor','metal','might','minor','model','money','month','moral','motor','mount','mouse','mouth','movie','music','never','night','noise','north','novel','nurse','ocean','often','olive','onion','other','ought','paint','paper','party','peace','phase','phone','photo','piece','pilot','pitch','place','plain','plane','plant','plate','point','porch','power','press','price','pride','prime','print','prior','prize','proof','proud','prove','queen','quick','quiet','radio','raise','range','rapid','reach','ready','refer','reply','river','roast','robot','rough','round','route','royal','rural','sadly','safer','scale','scene','scope','score','sense','serve','seven','shade','shake','shall','shape','share','sharp','sheep','sheet','shelf','shell','shift','shine','shirt','shock','shook','shoot','shore','short','shown','silly','since','skill','skinny','sleep','slice','slide','small','smart','smell','smile','smoke','snack','snake','solar','solid','solve','sorry','sound','south','space','spare','speak','speed','spend','spice','spoke','sport','spread','spring','staff','stage','stand','start','state','steam','steel','stick','still','stock','stone','stood','store','story','strip','study','style','sugar','sweet','table','taken','taste','teach','teeth','thank','their','theme','there','these','thick','thing','think','third','three','throw','tight','title','toast','today','tooth','topic','total','touch','tough','tower','trace','track','train','treat','trend','trial','truck','truly','trust','twice','uncle','under','union','unity','until','upper','upset','urban','usage','usual','valid','value','video','visit','voice','waste','watch','water','weary','weigh','weird','whale','wheat','wheel','where','which','while','white','whole','whose','woman','women','world','worry','worth','would','write','wrong','wrote','young','zebra'
+]);
 const KEY_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const PLAYER_COLORS = ['#ff8066', '#7bd6c4', '#d7ad50', '#a795ed'];
 const joinRoomId = new URLSearchParams(location.search).get('join');
@@ -53,6 +57,8 @@ let connections = new Map();
 let peerPlayers = new Map();
 let toastTimer;
 let firstSolverId = null;
+let checkingGuess = false;
+const dictionaryCache = new Map();
 
 if (joinRoomId) {
   document.querySelector('#setup-mode').textContent = 'JOIN A ROOM';
@@ -542,7 +548,7 @@ function bestKeyStatus(letter) {
 }
 
 function handleKey(key) {
-  if (!game?.started || game.roundFinished || getLocalPlayer()?.done) return;
+  if (!game?.started || game.roundFinished || getLocalPlayer()?.done || checkingGuess) return;
   if (key === 'ENTER') {
     if (currentGuess.length !== 5) {
       showMessage('That needs five letters.', true);
@@ -558,10 +564,39 @@ function handleKey(key) {
   }
 }
 
-function submitGuess() {
+async function isValidWord(word) {
+  if (VALID_GUESSES.has(word)) return true;
+  if (dictionaryCache.has(word)) return dictionaryCache.get(word);
+
+  try {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 2500);
+    const response = await fetch(
+      `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`,
+      { signal: controller.signal }
+    );
+    window.clearTimeout(timeout);
+    const valid = response.ok;
+    dictionaryCache.set(word, valid);
+    return valid;
+  } catch {
+    return false;
+  }
+}
+
+async function submitGuess() {
   const word = currentGuess;
   if (!/^[a-z]{5}$/i.test(word)) {
     showMessage('That needs five letters.', true);
+    return;
+  }
+  if (checkingGuess) return;
+  checkingGuess = true;
+  showMessage('Checking the word…');
+  const valid = await isValidWord(word);
+  checkingGuess = false;
+  if (!valid) {
+    showMessage('That isn’t in the word dictionary. Try another.', true);
     return;
   }
   currentGuess = '';
