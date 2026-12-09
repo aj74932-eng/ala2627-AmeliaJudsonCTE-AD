@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111113">
+  <meta name="description" content="A fast, friendly online Wordle-style showdown for three or four players.">
+  <title>Word Rush — the more-player word showdown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page-glow glow-one" aria-hidden="true"></div>
+  <div class="page-glow glow-two" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="../" aria-label="Back to Amelia Judson home"><span class="brand-icon">W</span> WORD RUSH</a>
+    <a class="home-link" href="../">← Back to home</a>
+  </header>
+
+  <main class="game-shell">
+    <section class="intro">
+      <p class="eyebrow"><span class="live-dot"></span> THE ONLINE WORD SHOWDOWN</p>
+      <h1>One word.<br><span>Everybody’s game.</span></h1>
+      <p class="intro-copy">Create a room, send the link to your friends, and race to crack the same five-letter word. Everyone plays on their own device.</p>
+    </section>
+
+    <section id="setup-screen" class="panel setup-panel" aria-labelledby="setup-title">
+      <div class="panel-heading">
+        <div><p class="eyebrow" id="setup-mode">CREATE A ROOM</p><h2 id="setup-title">Get your group together.</h2></div>
+        <span class="step-badge">3–4 PLAYERS</span>
+      </div>
+      <form id="setup-form">
+        <label class="player-field" for="player-name"><span>YOUR NAME</span><input id="player-name" name="name" maxlength="16" autocomplete="nickname" placeholder="What should we call you?" required></label>
+        <div class="rules-strip"><span>✦</span><p><strong>How it works</strong> Everyone gets 6 guesses at the same word. Solve it in fewer tries to score more points. A new word starts each round.</p></div>
+        <button id="primary-action" class="primary-button start-button" type="submit"><span id="primary-label">Create a room</span><span>→</span></button>
+        <p id="setup-message" class="setup-message" role="status">Create a room, then share the invite link with 2 or 3 friends.</p>
+      </form>
+    </section>
+
+    <section id="game-screen" class="panel game-panel" hidden aria-labelledby="round-title">
+      <section id="lobby" class="lobby" hidden aria-label="Room lobby">
+        <div class="panel-heading">
+          <div><p class="eyebrow">YOUR ROOM IS OPEN</p><h2>Bring your friends in.</h2></div>
+          <span class="step-badge" id="room-status">CONNECTING</span>
+        </div>
+        <p class="lobby-copy">Send this invite link to everyone who’s playing. You’ll need at least 3 players to start.</p>
+        <div class="share-row"><input id="invite-link" type="text" aria-label="Room invite link" readonly><button id="copy-link" class="copy-button" type="button">Copy link</button></div>
+        <div id="lobby-players" class="lobby-players"></div>
+        <button id="start-game" class="primary-button start-button" type="button" disabled>Start the showdown <span>→</span></button>
+        <p id="lobby-hint" class="setup-message">Waiting for 2 more players to join.</p>
+      </section>
+      <div class="game-topline">
+        <div><p class="eyebrow" id="round-label">ROUND 01</p><h2 id="round-title">The showdown</h2></div>
+        <span id="room-code" class="step-badge">ROOM</span>
+      </div>
+      <div id="scoreboard" class="scoreboard" aria-label="Player scores"></div>
+
+      <div id="turn-banner" class="turn-banner">
+        <div class="turn-avatar" id="turn-avatar" aria-hidden="true">A</div>
+        <div class="turn-copy"><span class="eyebrow">YOUR BOARD</span><strong id="current-player"></strong></div>
+        <span class="turn-guesses" id="guess-count">6 guesses</span>
+      </div>
+
+      <div id="play-area" hidden>
+        <div id="board" class="board" role="grid" aria-label="Your guesses"></div>
+        <p id="game-message" class="game-message" aria-live="polite">Type a five-letter word and press Enter.</p>
+        <div id="keyboard" class="keyboard" aria-label="On-screen keyboard"></div>
+      </div>
+      <div id="round-result" class="round-result" hidden>
+        <p class="eyebrow">ROUND COMPLETE</p>
+        <h3 id="result-title"></h3>
+        <p id="result-copy"></p>
+        <div id="round-scores" class="round-scores"></div>
+        <button id="next-round" class="primary-button" type="button" hidden>Play the next round <span>→</span></button>
+      </div>
+    </section>
+    <p class="footer-note">The room host needs to keep their game tab open while you play.</p>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

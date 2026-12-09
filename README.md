@@ -35,6 +35,7 @@ Everything below assumes you are in **your own** repo.
 | **root** — `index.html`, `styles.css` | Your landing page. This is what GitHub Pages puts on the internet.                         | Terminal: `python -m http.server 8000`                                                    |
 | **`game/`** — `game.py`               | The Vault, a text adventure. Its own README is in that folder.                             | Open the file, click **▶ Run** — or `python game/game.py`                                 |
 | **`property-game/`**                  | Block Party, a four-player online property game.                                           | Open `/property-game/` on your published site. The room host must keep the game tab open. |
+| **`word-rush/`**                      | Word Rush, a pass-and-play word guessing showdown for three or four players.                | Open `/word-rush/` on your published site.                                               |
 | **`assignments/01-this-is-me/`**      | Assignment 01. A working site you make yours — 14 TODOs. Its own README is in that folder. | Serve the root, then visit `/assignments/01-this-is-me/`                                  |
 
 One codespace opens all three. `game/` is invisible to your website, and the assignment sits in
