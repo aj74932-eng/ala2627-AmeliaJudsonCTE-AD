@@ -15,9 +15,6 @@ const ANSWERS = [
   'visit', 'voice', 'watch', 'water', 'weary', 'whale', 'wheat', 'wheel',
   'world', 'write', 'youth', 'zebra'
 ];
-const VALID_GUESSES = new Set([...ANSWERS, ...(
-  'about above actor admit adopt after again agent agree ahead alarm album alert alien alike alive allow alone along alter among angel anger angle angry apart arena argue arise aside asset avoid award aware badly baker basis begin being below bench birth black blame blank blast blind block blood board bonus boost bound brain brand break bring broad brown buyer cabin cable camel canal carry catch cause chain cheap check chief child claim class clear climb close coach coast color could count court cover craft crash crazy cream crime cross crowd crown curve cycle daily debut delay depth doing doubt dozen early entry equal error event every exact exist extra faith false fault field fifth fifty fight final first fixed floor fluid force forum found frame front funny giant given glass going great group guard guess guide guest ideal image index inner input issue joint judge known label large later learn least leave level local logic lower major maker march maybe mayor means media mercy might minor model month moral motor mount mouth moved movie never newly noise north noted novel nurse offer often order other owner panel paper party peace phase phone photo piece pilot pitch place plain plane plate plaza power press price pride prime print prior prize proof proud prove punch pupil purse ready refer reply rival rough route rural scale scene scope sense serve seven shape share sharp sheet shelf shell shift short since skill sleep slice slide small smart solid solve sorry sound south spare speak speed spend split staff start state still stock study stuff style taken taste thank their there these thing think those three throw tight title topic total touch tough tower track trial truly twice uncle union until upper upset urban usage usual vital waste where which while white whole whose woman women worry worth would wrong young'
-).split(' ')]);
 const KEY_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const PLAYER_COLORS = ['#ff8066', '#7bd6c4', '#d7ad50', '#a795ed'];
 const joinRoomId = new URLSearchParams(location.search).get('join');
@@ -120,6 +117,7 @@ function makePublicGame() {
     round: game.round,
     roundFinished: game.roundFinished,
     answer: game.roundFinished ? answer : '',
+    firstSolverId: game.roundFinished ? game.firstSolverId : null,
     players: game.players.map((player) => ({
       id: player.id,
       name: player.name,
@@ -342,6 +340,7 @@ function startRound() {
   answer = choices[Math.floor(Math.random() * choices.length)];
   previousAnswer = answer;
   firstSolverId = null;
+  game.firstSolverId = null;
   game.round += 1;
   game.started = true;
   game.roundFinished = false;
@@ -377,19 +376,28 @@ function evaluateGuess(word) {
 }
 
 function acceptGuess(player, word) {
-  if (!game.started || game.roundFinished || player.done || typeof word !== 'string' || !VALID_GUESSES.has(word)) return;
+  if (!game.started || game.roundFinished || player.done || typeof word !== 'string' || !/^[a-z]{5}$/i.test(word)) return;
   const result = evaluateGuess(word);
   player.guesses.push({ word, result });
   if (word === answer) {
     player.solved = true;
     player.done = true;
-    if (!firstSolverId) firstSolverId = player.id;
+    if (!firstSolverId) {
+      firstSolverId = player.id;
+      game.firstSolverId = player.id;
+    }
     player.roundPoints = 7 - player.guesses.length + (player.id === firstSolverId ? 2 : 0);
   } else if (player.guesses.length === 6) {
     player.done = true;
   }
   myGuesses = player.id === localPlayerId ? player.guesses : myGuesses;
-  finishRoundIfReady();
+  if (firstSolverId) {
+    game.roundFinished = true;
+    game.answer = answer;
+    game.players.forEach((item) => { item.score += item.roundPoints; });
+  } else {
+    finishRoundIfReady();
+  }
   publishGame();
 }
 
@@ -552,8 +560,8 @@ function handleKey(key) {
 
 function submitGuess() {
   const word = currentGuess;
-  if (!VALID_GUESSES.has(word)) {
-    showMessage('That word isn’t in the word list. Try another.', true);
+  if (!/^[a-z]{5}$/i.test(word)) {
+    showMessage('That needs five letters.', true);
     return;
   }
   currentGuess = '';
@@ -575,11 +583,10 @@ function renderRoundResult() {
   playArea.hidden = true;
   document.querySelector('#turn-banner').hidden = true;
   roundResult.hidden = false;
-  const highScore = Math.max(...game.players.map((player) => player.roundPoints));
-  const winners = game.players.filter((player) => player.roundPoints === highScore && highScore > 0);
-  document.querySelector('#result-title').textContent = highScore === 0
-    ? 'The word wins this round!'
-    : winners.length === 1 ? `${winners[0].name} takes the round!` : 'It’s a tie!';
+  const winner = game.players.find((player) => player.id === game.firstSolverId);
+  document.querySelector('#result-title').textContent = winner
+    ? `${winner.name} takes the round!`
+    : 'The word wins this round!';
   document.querySelector('#result-copy').textContent = `The word was ${game.answer.toUpperCase()}. Points are added to the season score.`;
   const results = document.querySelector('#round-scores');
   results.replaceChildren();
