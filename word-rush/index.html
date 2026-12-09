@@ -18,7 +18,10 @@
   <div class="page-glow glow-two" aria-hidden="true"></div>
   <header class="topbar">
     <a class="brand" href="../" aria-label="Back to Amelia Judson home"><span class="brand-icon">W</span> WORD RUSH</a>
-    <a class="home-link" href="../">← Back to home</a>
+    <div class="topbar-actions">
+      <button id="rules-button" class="quiet-button" type="button">How to play</button>
+      <a class="home-link" href="../">← Back to home</a>
+    </div>
   </header>
 
   <main class="game-shell">
@@ -35,7 +38,7 @@
       </div>
       <form id="setup-form">
         <label class="player-field" for="player-name"><span>YOUR NAME</span><input id="player-name" name="name" maxlength="16" autocomplete="nickname" placeholder="What should we call you?" required></label>
-        <div class="rules-strip"><span>✦</span><p><strong>How it works</strong> Everyone gets 6 guesses at the same word. Solve it in fewer tries to score more points. A new word starts each round.</p></div>
+        <div class="rules-strip"><span>✦</span><p><strong>How it works</strong> Everyone gets 6 guesses at the same word. Solve it in fewer tries to score more points; the first solver gets a 2-point bonus. A new word starts each round.</p></div>
         <button id="primary-action" class="primary-button start-button" type="submit"><span id="primary-label">Create a room</span><span>→</span></button>
         <p id="setup-message" class="setup-message" role="status">Create a room, then share the invite link with 2 or 3 friends.</p>
       </form>
@@ -80,6 +83,20 @@
     </section>
     <p class="footer-note">The room host needs to keep their game tab open while you play.</p>
   </main>
+  <div id="rules-modal" class="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title" hidden>
+    <div class="rules-card">
+      <button id="close-rules" class="close-rules" type="button" aria-label="Close how to play">×</button>
+      <p class="eyebrow">HOW TO PLAY</p>
+      <h2 id="rules-title">Crack the same word.</h2>
+      <div class="rules-grid">
+        <p><strong>6 guesses</strong>Type a five-letter word. Press Enter to submit it.</p>
+        <p><span class="rule-tile correct">A</span><strong>Green</strong>The letter is in the correct position.</p>
+        <p><span class="rule-tile present">A</span><strong>Yellow</strong>The letter is in the word, but in a different position.</p>
+        <p><span class="rule-tile absent">A</span><strong>Gray</strong>The letter is not in the word.</p>
+      </div>
+      <p class="rules-score-copy"><strong>Scoring:</strong> solve for 6 points on the first try, down to 1 on the sixth. The first player to solve gets a 2-point bonus.</p>
+    </div>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

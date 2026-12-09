@@ -15,6 +15,9 @@ const ANSWERS = [
   'visit', 'voice', 'watch', 'water', 'weary', 'whale', 'wheat', 'wheel',
   'world', 'write', 'youth', 'zebra'
 ];
+const VALID_GUESSES = new Set([...ANSWERS, ...(
+  'about above actor admit adopt after again agent agree ahead alarm album alert alien alike alive allow alone along alter among angel anger angle angry apart arena argue arise aside asset avoid award aware badly baker basis begin being below bench birth black blame blank blast blind block blood board bonus boost bound brain brand break bring broad brown buyer cabin cable camel canal carry catch cause chain cheap check chief child claim class clear climb close coach coast color could count court cover craft crash crazy cream crime cross crowd crown curve cycle daily debut delay depth doing doubt dozen early entry equal error event every exact exist extra faith false fault field fifth fifty fight final first fixed floor fluid force forum found frame front funny giant given glass going great group guard guess guide guest ideal image index inner input issue joint judge known label large later learn least leave level local logic lower major maker march maybe mayor means media mercy might minor model month moral motor mount mouth moved movie never newly noise north noted novel nurse offer often order other owner panel paper party peace phase phone photo piece pilot pitch place plain plane plate plaza power press price pride prime print prior prize proof proud prove punch pupil purse ready refer reply rival rough route rural scale scene scope sense serve seven shape share sharp sheet shelf shell shift short since skill sleep slice slide small smart solid solve sorry sound south spare speak speed spend split staff start state still stock study stuff style taken taste thank their there these thing think those three throw tight title topic total touch tough tower track trial truly twice uncle union until upper upset urban usage usual vital waste where which while white whole whose woman women worry worth would wrong young'
+).split(' ')]);
 const KEY_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 const PLAYER_COLORS = ['#ff8066', '#7bd6c4', '#d7ad50', '#a795ed'];
 const joinRoomId = new URLSearchParams(location.search).get('join');
@@ -40,6 +43,7 @@ const nextRoundButton = document.querySelector('#next-round');
 const toast = document.querySelector('#toast');
 
 let peer = null;
+let peerOpenTimer = null;
 let hostPeerId = null;
 let hostConnection = null;
 let localPlayerId = null;
@@ -73,17 +77,35 @@ function showToast(text) {
   toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2600);
 }
 
+function loadPeerJS() {
+  if (window.Peer) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+    script.onload = () => window.Peer ? resolve() : reject(new Error('PeerJS did not load.'));
+    script.onerror = () => reject(new Error('PeerJS CDN request failed.'));
+    document.head.append(script);
+  });
+}
+
 function makePeer() {
-  if (!window.Peer) {
-    setupMessage.textContent = 'The room service did not load. Check your connection and reload the page.';
-    return null;
-  }
   const instance = new window.Peer();
   instance.on('error', (error) => {
-    setupMessage.textContent = error.type === 'peer-unavailable'
+    if (peerOpenTimer) {
+      window.clearTimeout(peerOpenTimer);
+      peerOpenTimer = null;
+    }
+    const errorMessage = error.type === 'peer-unavailable'
       ? 'That room isn’t online. Ask the host to reopen their game tab.'
       : 'Could not connect to the room service. Check your connection and try again.';
-    setupForm.querySelector('button').disabled = false;
+    if (gameScreen.hidden) {
+      setupMessage.textContent = errorMessage;
+      setupForm.querySelector('button').disabled = false;
+      instance.destroy();
+      if (peer === instance) peer = null;
+    } else {
+      showToast(errorMessage);
+    }
   });
   instance.on('disconnected', () => {
     if (instance.open) instance.reconnect();
@@ -127,12 +149,43 @@ function publishGame() {
   broadcastGame();
 }
 
-function createRoom(name) {
-  peer = makePeer();
-  if (!peer) return;
+async function preparePeer() {
   setupForm.querySelector('button').disabled = true;
+  setupMessage.textContent = 'Connecting to the room service…';
+  try {
+    await loadPeerJS();
+  } catch {
+    setupMessage.textContent = 'The room service could not load. Check your internet connection and try again.';
+    setupForm.querySelector('button').disabled = false;
+    return null;
+  }
+  try {
+    peer = makePeer();
+  } catch {
+    setupMessage.textContent = 'Could not start the room service. Refresh the page and try again.';
+    setupForm.querySelector('button').disabled = false;
+    return null;
+  }
+  peerOpenTimer = window.setTimeout(() => {
+    if (peer?.open) return;
+    peer?.destroy();
+    peer = null;
+    setupMessage.textContent = 'The room service is taking too long to respond. Check your connection and try again.';
+    setupForm.querySelector('button').disabled = false;
+    peerOpenTimer = null;
+  }, 15000);
+  return peer;
+}
+
+async function createRoom(name) {
+  peer = await preparePeer();
+  if (!peer) return;
   setupMessage.textContent = 'Opening your room…';
   peer.on('open', (id) => {
+    if (peerOpenTimer) {
+      window.clearTimeout(peerOpenTimer);
+      peerOpenTimer = null;
+    }
     hostPeerId = id;
     localPlayerId = 'player-1';
     game = {
@@ -221,14 +274,17 @@ function handleDisconnect(peerId) {
   publishGame();
 }
 
-function joinRoom(name) {
-  peer = makePeer();
+async function joinRoom(name) {
+  peer = await preparePeer();
   if (!peer) return;
-  setupForm.querySelector('button').disabled = true;
   setupMessage.textContent = 'Connecting to your friend’s room…';
   const token = localStorage.getItem(playerTokenKey) || crypto.randomUUID();
   localStorage.setItem(playerTokenKey, token);
   peer.on('open', () => {
+    if (peerOpenTimer) {
+      window.clearTimeout(peerOpenTimer);
+      peerOpenTimer = null;
+    }
     hostPeerId = joinRoomId;
     hostConnection = peer.connect(joinRoomId, { reliable: true });
     hostConnection.on('open', () => {
@@ -256,6 +312,10 @@ function joinRoom(name) {
     hostConnection.on('close', () => {
       setupMessage.textContent = 'The room host disconnected. Ask them to reopen the game.';
       if (game) showToast('The room host disconnected.');
+    });
+    hostConnection.on('error', () => {
+      setupMessage.textContent = 'Could not reach that room. Ask the host to check their connection.';
+      setupForm.querySelector('button').disabled = false;
     });
   });
 }
@@ -317,7 +377,7 @@ function evaluateGuess(word) {
 }
 
 function acceptGuess(player, word) {
-  if (!game.started || game.roundFinished || player.done || typeof word !== 'string' || !/^[a-z]{5}$/.test(word)) return;
+  if (!game.started || game.roundFinished || player.done || typeof word !== 'string' || !VALID_GUESSES.has(word)) return;
   const result = evaluateGuess(word);
   player.guesses.push({ word, result });
   if (word === answer) {
@@ -336,6 +396,7 @@ function acceptGuess(player, word) {
 function finishRoundIfReady() {
   if (!game?.started || game.roundFinished || !game.players.every((player) => player.done)) return;
   game.roundFinished = true;
+  game.answer = answer;
   game.players.forEach((player) => { player.score += player.roundPoints; });
   publishGame();
 }
@@ -459,14 +520,17 @@ function makeKey(value, extraClass = '') {
 }
 
 function bestKeyStatus(letter) {
+  let status = '';
   for (let index = myGuesses.length - 1; index >= 0; index -= 1) {
-    const position = myGuesses[index].word.indexOf(letter);
-    if (position === -1) continue;
-    if (myGuesses[index].result[position] === 'correct') return 'correct';
-    if (myGuesses[index].result[position] === 'present') return 'present';
-    return 'absent';
+    for (let position = 0; position < 5; position += 1) {
+      if (myGuesses[index].word[position] !== letter) continue;
+      const guessStatus = myGuesses[index].result[position];
+      if (guessStatus === 'correct') return 'correct';
+      if (guessStatus === 'present') status = 'present';
+      else if (!status) status = 'absent';
+    }
   }
-  return '';
+  return status;
 }
 
 function handleKey(key) {
@@ -488,6 +552,10 @@ function handleKey(key) {
 
 function submitGuess() {
   const word = currentGuess;
+  if (!VALID_GUESSES.has(word)) {
+    showMessage('That word isn’t in the word list. Try another.', true);
+    return;
+  }
   currentGuess = '';
   if (isHost()) {
     acceptGuess(getLocalPlayer(), word);
@@ -540,6 +608,39 @@ document.querySelector('#copy-link').addEventListener('click', async () => {
 
 startButton.addEventListener('click', () => sendHostAction('START'));
 nextRoundButton.addEventListener('click', () => sendHostAction('NEXT'));
+
+const rulesModal = document.querySelector('#rules-modal');
+const rulesButton = document.querySelector('#rules-button');
+const closeRulesButton = document.querySelector('#close-rules');
+
+function openRules() {
+  rulesModal.hidden = false;
+  closeRulesButton.focus();
+}
+
+function closeRules() {
+  rulesModal.hidden = true;
+  rulesButton.focus();
+}
+
+rulesButton.addEventListener('click', openRules);
+closeRulesButton.addEventListener('click', closeRules);
+rulesModal.addEventListener('click', (event) => {
+  if (event.target === rulesModal) closeRules();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (!rulesModal.hidden) {
+    if (event.key === 'Escape') closeRules();
+    return;
+  }
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (/^[a-z]$/i.test(event.key) || event.key === 'Enter' || event.key === 'Backspace') {
+    handleKey(event.key);
+    event.preventDefault();
+  }
+});
 
 setupForm.addEventListener('submit', (event) => {
   event.preventDefault();
