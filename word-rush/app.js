@@ -20,6 +20,8 @@ const VALID_GUESSES = new Set([
   'about','above','actor','acute','admit','adopt','adult','after','again','agent','agree','ahead','alarm','album','alert','alien','alive','allow','alone','along','alter','amber','among','angel','anger','angle','angry','apart','apple','arena','argue','arise','armor','arose','array','aside','asset','audio','avoid','award','aware','badly','baker','basis','batch','beach','beard','beast','began','begin','below','bench','birth','black','blade','blame','blank','blast','blend','blind','block','blood','blown','board','bonus','boost','bound','brain','brake','brand','brave','bread','break','brick','bride','brief','bring','broad','broke','brown','brush','build','built','buyer','cabin','cable','camel','canal','candy','carry','catch','cause','chain','chair','chalk','champ','charm','chart','chase','cheap','check','cheer','chess','chest','chief','child','chill','china','claim','class','clean','clear','climb','clock','close','cloth','cloud','coach','coast','color','could','count','court','cover','craft','crash','cream','crime','crisp','cross','crowd','crown','curve','cycle','daily','dance','dated','dealer','death','debut','delay','depth','dirty','doing','doubt','dozen','draft','drama','dream','dress','drink','drive','drove','eager','early','earth','eight','elite','empty','enemy','enjoy','enter','entry','equal','error','essay','event','every','exact','exist','extra','faith','false','fancy','fault','feast','field','fifth','fifty','fight','final','first','fixed','flame','flash','fleet','floor','flour','fluid','focus','force','forum','found','frame','fresh','front','fruit','funny','giant','given','glass','globe','glory','going','golden','grace','grade','grain','grand','grant','grass','great','green','grief','gross','group','grown','guard','guess','guide','guest','happy','harsh','heard','heart','heavy','honey','horse','hotel','house','human','ideal','image','imply','index','inner','input','issue','jelly','joint','judge','juice','known','label','large','laser','later','laugh','layer','learn','least','leave','legal','level','light','limit','local','logic','loose','lower','lucky','lunar','lunch','magic','major','maker','march','match','maybe','mayor','metal','might','minor','model','money','month','moral','motor','mount','mouse','mouth','movie','music','never','night','noise','north','novel','nurse','ocean','often','olive','onion','other','ought','paint','paper','party','peace','phase','phone','photo','piece','pilot','pitch','place','plain','plane','plant','plate','point','porch','power','press','price','pride','prime','print','prior','prize','proof','proud','prove','queen','quick','quiet','radio','raise','range','rapid','reach','ready','refer','reply','river','roast','robot','rough','round','route','royal','rural','sadly','safer','scale','scene','scope','score','sense','serve','seven','shade','shake','shall','shape','share','sharp','sheep','sheet','shelf','shell','shift','shine','shirt','shock','shook','shoot','shore','short','shown','silly','since','skill','skinny','sleep','slice','slide','small','smart','smell','smile','smoke','snack','snake','solar','solid','solve','sorry','sound','south','space','spare','speak','speed','spend','spice','spoke','sport','spread','spring','staff','stage','stand','start','state','steam','steel','stick','still','stock','stone','stood','store','story','strip','study','style','sugar','sweet','table','taken','taste','teach','teeth','thank','their','theme','there','these','thick','thing','think','third','three','throw','tight','title','toast','today','tooth','topic','total','touch','tough','tower','trace','track','train','treat','trend','trial','truck','truly','trust','twice','uncle','under','union','unity','until','upper','upset','urban','usage','usual','valid','value','video','visit','voice','waste','watch','water','weary','weigh','weird','whale','wheat','wheel','where','which','while','white','whole','whose','woman','women','world','worry','worth','would','write','wrong','wrote','young','zebra'
 ]);
 const KEY_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+const MIN_PLAYERS = 2;
+const MAX_PLAYERS = 4;
 const PLAYER_COLORS = ['#ff8066', '#7bd6c4', '#d7ad50', '#a795ed'];
 const joinRoomId = new URLSearchParams(location.search).get('join');
 const playerTokenKey = joinRoomId ? `word-rush-player-${joinRoomId}` : null;
@@ -234,8 +236,8 @@ function handleHostMessage(connection, data) {
   if (data.type === 'JOIN') {
     let player = game.players.find((item) => item.token && item.token === data.token);
     if (!player) {
-      if (game.started || game.players.length >= 4) {
-        connection.send({ type: 'ERROR', message: game.started ? 'This round has already started.' : 'This room already has four players.' });
+      if (game.started || game.players.length >= MAX_PLAYERS) {
+        connection.send({ type: 'ERROR', message: game.started ? 'This round has already started.' : `This room already has ${MAX_PLAYERS} players.` });
         connection.close();
         return;
       }
@@ -341,7 +343,7 @@ function sendHostAction(type) {
 }
 
 function startRound() {
-  if (!game || game.players.length < 3 || game.players.some((player) => !player.connected)) return;
+  if (!game || game.players.length < MIN_PLAYERS || game.players.some((player) => !player.connected)) return;
   const choices = ANSWERS.filter((word) => word !== previousAnswer);
   answer = choices[Math.floor(Math.random() * choices.length)];
   previousAnswer = answer;
@@ -422,9 +424,9 @@ function renderLobby() {
   playArea.hidden = !game.started || game.roundFinished || !getLocalPlayer()?.connected || getLocalPlayer()?.done;
   roundResult.hidden = !game.roundFinished;
   startButton.hidden = !isHost();
-  startButton.disabled = game.players.length < 3 || game.players.some((player) => !player.connected);
+  startButton.disabled = game.players.length < MIN_PLAYERS || game.players.some((player) => !player.connected);
   lobbyHint.textContent = isHost()
-    ? game.players.length < 3 ? `Invite ${3 - game.players.length} more ${3 - game.players.length === 1 ? 'player' : 'players'} to start.`
+    ? game.players.length < MIN_PLAYERS ? `Invite ${MIN_PLAYERS - game.players.length} more ${MIN_PLAYERS - game.players.length === 1 ? 'player' : 'players'} to start.`
       : game.players.some((player) => !player.connected) ? 'Everyone needs to be connected before you start.'
         : 'Everyone is ready. Start the showdown!'
     : 'Waiting for the host to start the showdown.';
@@ -476,7 +478,25 @@ function renderScoreboard() {
     const status = !game.started ? (player.connected ? 'READY' : 'OFFLINE')
       : game.roundFinished ? `${player.roundPoints} THIS ROUND`
         : player.solved ? 'SOLVED' : player.done ? 'DONE' : `${player.attempts}/6`;
-    card.innerHTML = `<div class="score-name">${escapeHtml(player.name)}</div><div class="score-points">${player.score} <small>PTS</small></div><div class="score-name">${status}</div>`;
+    const name = document.createElement('div');
+    name.className = 'score-name';
+    name.textContent = player.name;
+    const points = document.createElement('div');
+    points.className = 'score-points';
+    points.innerHTML = `${player.score} <small>PTS</small>`;
+    const progress = document.createElement('div');
+    progress.className = `score-progress${player.solved ? ' solved' : ''}${player.done && !player.solved ? ' done' : ''}`;
+    progress.setAttribute('role', 'img');
+    progress.setAttribute('aria-label', `${player.name}: ${player.attempts} of 6 guesses used${player.solved ? ', solved' : player.done ? ', finished' : ''}`);
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      const segment = document.createElement('span');
+      segment.className = attempt < player.attempts ? 'used' : '';
+      progress.append(segment);
+    }
+    const progressLabel = document.createElement('div');
+    progressLabel.className = 'score-name score-status';
+    progressLabel.textContent = status;
+    card.append(name, points, progress, progressLabel);
     scoreboard.append(card);
   });
   scoreboard.hidden = !game.started;
@@ -676,6 +696,7 @@ document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeRules();
     return;
   }
+  if (gameScreen.hidden || playArea.hidden) return;
   if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.repeat) {
@@ -683,7 +704,10 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if (/^[a-z]$/i.test(event.key) || event.key === 'Enter' || event.key === 'Backspace') {
-    handleKey(event.key);
+    const key = event.key === 'Enter' ? 'ENTER'
+      : event.key === 'Backspace' ? 'BACKSPACE'
+        : event.key;
+    handleKey(key);
     event.preventDefault();
   }
 });

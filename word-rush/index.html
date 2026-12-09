@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111113">
-  <meta name="description" content="A fast, friendly online Wordle-style showdown for three or four players.">
+  <meta name="description" content="A fast, friendly online Wordle-style showdown for two to four players.">
   <title>Word Rush — the more-player word showdown</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,13 +34,13 @@
     <section id="setup-screen" class="panel setup-panel" aria-labelledby="setup-title">
       <div class="panel-heading">
         <div><p class="eyebrow" id="setup-mode">CREATE A ROOM</p><h2 id="setup-title">Get your group together.</h2></div>
-        <span class="step-badge">3–4 PLAYERS</span>
+        <span class="step-badge">2–4 PLAYERS</span>
       </div>
       <form id="setup-form">
         <label class="player-field" for="player-name"><span>YOUR NAME</span><input id="player-name" name="name" maxlength="16" autocomplete="nickname" placeholder="What should we call you?" required></label>
         <div class="rules-strip"><span>✦</span><p><strong>How it works</strong> Everyone gets 6 guesses at the same word. Solve it in fewer tries to score more points; the first solver gets a 2-point bonus. A new word starts each round.</p></div>
         <button id="primary-action" class="primary-button start-button" type="submit"><span id="primary-label">Create a room</span><span>→</span></button>
-        <p id="setup-message" class="setup-message" role="status">Create a room, then share the invite link with 2 or 3 friends.</p>
+        <p id="setup-message" class="setup-message" role="status">Create a room, then share the invite link with a friend.</p>
       </form>
     </section>
 
@@ -50,11 +50,11 @@
           <div><p class="eyebrow">YOUR ROOM IS OPEN</p><h2>Bring your friends in.</h2></div>
           <span class="step-badge" id="room-status">CONNECTING</span>
         </div>
-        <p class="lobby-copy">Send this invite link to everyone who’s playing. You’ll need at least 3 players to start.</p>
+        <p class="lobby-copy">Send this invite link to a friend. You need at least 2 players to start. You’ll see their guess progress, but never the words they enter.</p>
         <div class="share-row"><input id="invite-link" type="text" aria-label="Room invite link" readonly><button id="copy-link" class="copy-button" type="button">Copy link</button></div>
         <div id="lobby-players" class="lobby-players"></div>
         <button id="start-game" class="primary-button start-button" type="button" disabled>Start the showdown <span>→</span></button>
-        <p id="lobby-hint" class="setup-message">Waiting for 2 more players to join.</p>
+        <p id="lobby-hint" class="setup-message">Waiting for 1 more player to join.</p>
       </section>
       <div class="game-topline">
         <div><p class="eyebrow" id="round-label">ROUND 01</p><h2 id="round-title">The showdown</h2></div>

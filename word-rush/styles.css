@@ -148,9 +148,15 @@ button { color: inherit; }
 .player-status { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
 .player-status.online { background: var(--mint); box-shadow: 0 0 10px rgba(123, 214, 196, .45); }
 .start-button:disabled { cursor: not-allowed; filter: grayscale(.7); opacity: .56; transform: none; }
-.score-card { display: grid; gap: 2px; }
+.score-card { display: grid; gap: 5px; }
 .score-card .score-points { margin: 0; }
 .score-card .score-name:last-child { color: var(--faint); font: .5rem 'DM Mono', monospace; letter-spacing: .04em; }
+.score-progress { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+.score-progress span { height: 4px; border-radius: 99px; background: rgba(245, 241, 234, .13); }
+.score-progress span.used { background: var(--coral); }
+.score-progress.solved span.used { background: var(--mint); }
+.score-progress.done span.used { background: var(--faint); }
+.score-status { font: .5rem 'DM Mono', monospace; letter-spacing: .04em; }
 .key:disabled { cursor: not-allowed; opacity: .5; }
 
 .rules-modal { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(7, 7, 9, .78); backdrop-filter: blur(8px); }
