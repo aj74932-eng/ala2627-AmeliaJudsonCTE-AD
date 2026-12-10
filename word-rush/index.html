@@ -38,7 +38,7 @@
       </div>
       <form id="setup-form">
         <label class="player-field" for="player-name"><span>YOUR NAME</span><input id="player-name" name="name" maxlength="16" autocomplete="nickname" placeholder="What should we call you?" required></label>
-        <div class="rules-strip"><span>✦</span><p><strong>How it works</strong> Everyone gets 6 guesses at the same word. Solve it in fewer tries to score more points; the first solver gets a 2-point bonus. A new word starts each round.</p></div>
+        <div class="rules-strip"><span>✦</span><p><strong>How it works</strong> Everyone gets 6 guesses at the same word. The round waits for everyone to finish. Solvers earn 6 points on the first try down to 1 on the sixth, players who finish without solving earn 1 point, and the first solver gets a 2-point bonus.</p></div>
         <button id="primary-action" class="primary-button start-button" type="submit"><span id="primary-label">Create a room</span><span>→</span></button>
         <p id="setup-message" class="setup-message" role="status">Create a room, then share the invite link with a friend.</p>
       </form>
@@ -94,7 +94,7 @@
         <p><span class="rule-tile present">A</span><strong>Yellow</strong>The letter is in the word, but in a different position.</p>
         <p><span class="rule-tile absent">A</span><strong>Gray</strong>The letter is not in the word.</p>
       </div>
-      <p class="rules-score-copy"><strong>Scoring:</strong> solve for 6 points on the first try, down to 1 on the sixth. The first player to solve gets a 2-point bonus.</p>
+      <p class="rules-score-copy"><strong>Scoring:</strong> solve for 6 points on the first try, down to 1 on the sixth. Everyone who finishes can earn points, even if they do not solve; finish without solving for 1 point. The first player to solve gets a 2-point bonus.</p>
     </div>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
